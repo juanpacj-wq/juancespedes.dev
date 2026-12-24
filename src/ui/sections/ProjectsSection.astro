@@ -1,19 +1,20 @@
 ---
+import { getImage } from 'astro:assets';
+
 import { PROJECT_TRACKS, type Project } from '../../domain/project/project';
 import type { Dictionary } from '../i18n/dictionary';
-import Container from '../primitives/Container.astro';
-import ProjectStage from '../project/ProjectStage.astro';
+import { formatYears } from '../i18n/format';
+import { projectPath } from '../i18n/routes';
+import { mediaFor } from '../project/media';
+import { SCREENSHOT_QUALITY } from '../project/screenshots';
 import { workAnchor } from '../project/work-menu';
+import Waterline from '../motion/Waterline.astro';
 
 /**
- * Projects grouped by area of work (full-stack, analytics, AI and automation), so a visitor
- * hiring for one role finds its projects together. Each area is its own stage (ProjectStage),
- * in the display order set in the content (`order`).
- *
- * Progressive: without JavaScript the areas follow one another, each under its own heading, and
- * the tabs are links that jump to them. The script below turns them into tabs: one area shows at
- * a time, the tabs and the title stick while its stage plays, and an address like
- * `/#work-analytics` (the header menu's links) opens on that area.
+ * The projects, by area of work. The markup is a list of links with their screens, and it is
+ * complete as it is: phones without a graphics card, reduced motion and no JavaScript read it as
+ * a list. Where the browser can draw it, src/ui/pool/gallery.ts turns the section into a flooded
+ * gallery and the same list becomes its index (ADR 0035).
  */
 interface Props {
   t: Dictionary;
@@ -22,114 +23,170 @@ interface Props {
 
 const { t, projects } = Astro.props;
 
-const areas = PROJECT_TRACKS.map((track) => ({
-  track,
-  id: workAnchor(track),
-  ...t.trackLabels[track],
-  projects: projects.filter((project) => project.track === track),
-})).filter((area) => area.projects.length > 0);
+const areas = await Promise.all(
+  PROJECT_TRACKS.map(async (track) => ({
+    id: workAnchor(track),
+    label: t.trackLabels[track].label,
+    projects: await Promise.all(
+      projects
+        .filter((project) => project.track === track)
+        .map(async (project) => {
+          const media = mediaFor(project.slug);
+          const source = (media.cover ?? media.card)?.src;
+          // One file per project: the gallery draws it about 900 px wide and a list, less.
+          const shot = source
+            ? await getImage({
+                src: source,
+                width: 1600,
+                format: 'avif',
+                quality: SCREENSHOT_QUALITY.avif,
+              })
+            : null;
+          return { project, shot, href: projectPath(project.locale, project.slug) };
+        }),
+    ),
+  })),
+).then((all) => all.filter((area) => area.projects.length > 0));
+const count = areas.reduce((sum, area) => sum + area.projects.length, 0);
 ---
 
 <section
   id="projects"
   aria-labelledby="projects-title"
-  class="scroll-mt-2 py-20 sm:-scroll-mt-6 sm:py-28"
+  class="gallery"
+  data-depth="night"
+  data-gallery
+  style={`--count:${String(count)}`}
 >
-  {projects.length === 0 ? (
-    <Container>
-      <h2
-        id="projects-title"
-        class="mb-12 border-t border-line pt-6 font-display text-heading font-medium text-balance"
-      >
+  <Waterline />
+  <div class="gallery-stage" data-gallery-stage>
+    <canvas class="gallery-canvas" data-gallery-canvas aria-hidden="true"></canvas>
+    <a class="gallery-door" data-gallery-door href="#projects" tabindex="-1" aria-hidden="true">
+      <img alt="" decoding="async" />
+      <span class="gallery-door-label">{t.projects.viewCase}</span>
+    </a>
+
+    <div class="gallery-index">
+      <h2 id="projects-title" class="gallery-title">
         {t.projects.featuredTitle}
       </h2>
-      <p class="rounded-card border border-dashed border-line-strong p-8 text-muted">
-        {t.projects.empty}
-      </p>
-    </Container>
-  ) : (
-    <div class="work" data-work>
-      <Container class="work-head">
-        <div class="work-head-row">
-          <h2 id="projects-title" class="font-display text-heading font-medium text-balance">
-            {t.projects.featuredTitle}
-          </h2>
-          <div class="work-switch">
-            <nav aria-label={t.projects.tracks}>
-              <ul class="work-tabs" data-work-tabs>
-                <li class="work-tab-pill" aria-hidden="true" data-work-pill />
-                {areas.map((area) => (
-                  <li>
-                    <a
-                      href={`#${area.id}`}
-                      id={`${area.id}-tab`}
-                      class="work-tab"
-                      data-work-tab={area.id}
-                    >
-                      {area.label}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-            {areas.map((area, index) => (
-              <p class="work-blurb" data-work-blurb={area.id} hidden={index > 0 ? true : undefined}>
-                {area.blurb}
-              </p>
+      {count === 0 && <p class="text-muted">{t.projects.empty}</p>}
+      {areas.map((area) => (
+        <div id={area.id} class="gallery-area">
+          <h3>
+            <a href={`#${area.id}`} data-work-goto={area.id} data-gallery-area={area.id}>
+              {area.label}
+            </a>
+          </h3>
+          <ol>
+            {area.projects.map(({ project, shot, href }) => (
+              <li
+                class="gallery-item"
+                data-gallery-item
+                data-area={area.id}
+                data-slug={project.slug}
+                data-name={project.name}
+                data-picture={shot?.src}
+                data-ratio={shot && Number(shot.attributes.width) / Number(shot.attributes.height)}
+              >
+                <a href={href}>
+                  <span class="gallery-shot" aria-hidden="true">
+                    {shot && (
+                      <img
+                        data-src={shot.src}
+                        width={shot.attributes.width}
+                        height={shot.attributes.height}
+                        alt=""
+                        decoding="async"
+                      />
+                    )}
+                    {shot && (
+                      <noscript>
+                        <img
+                          src={shot.src}
+                          width={shot.attributes.width}
+                          height={shot.attributes.height}
+                          alt=""
+                          loading="lazy"
+                        />
+                      </noscript>
+                    )}
+                  </span>
+                  <span class="gallery-name">{project.name}</span>
+                </a>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
-      </Container>
-
-      {areas.map((area, index) => {
-        const next = areas[index + 1];
-        return (
-          <div
-            id={area.id}
-            class="work-panel"
-            data-work-panel={area.id}
-            hidden={index > 0 ? true : undefined}
-          >
-            <Container>
-              <h3 class="work-panel-title sr-only">{area.label}</h3>
-            </Container>
-            <ProjectStage
-              t={t}
-              projects={area.projects}
-              next={next ? { id: next.id, label: next.label, href: `#${next.id}` } : null}
-            />
-          </div>
-        );
-      })}
-      {/* Without the script every area shows, one after another, under its own heading. */}
-      <noscript>
-        <style is:inline>
-          .work-panel[hidden] {
-            display: block;
-            margin-top: 6rem;
-          }
-          .work-blurb,
-          .work-tab-pill {
-            display: none;
-          }
-          .work-panel-title {
-            position: static;
-            width: auto;
-            height: auto;
-            margin: 0 0 2rem;
-            overflow: visible;
-            clip: auto;
-            white-space: normal;
-            font-size: var(--text-title);
-          }
-        </style>
-      </noscript>
+      ))}
     </div>
-  )}
+
+    <div class="gallery-caption" data-gallery-caption aria-hidden="true">
+      {areas.flatMap((area) =>
+        area.projects.map(({ project }) => (
+          <p data-of={project.slug}>
+            <span>{project.title}</span>
+            <span>
+              {t.kindLabels[project.kind]}, {formatYears(project.period, t)}
+            </span>
+          </p>
+        )),
+      )}
+    </div>
+  </div>
 </section>
 
 <script>
-  import { mountWork } from './work';
+  import { canDrawWater } from '../pool/support';
 
-  mountWork();
+  /*
+   * After the page has loaded: where the water can be drawn the section takes the height of the
+   * gallery at once, so a jump to a later section lands where it should, and the scene is built
+   * when the reader comes near. Elsewhere the list stays and only its screenshots load.
+   */
+  const root = document.querySelector<HTMLElement>('[data-gallery]');
+
+  const whenNear = (run: () => void, margin: string) => {
+    if (!root) return;
+    const near = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        near.disconnect();
+        run();
+      },
+      { rootMargin: margin },
+    );
+    near.observe(root);
+  };
+
+  const list = () => {
+    delete root?.dataset.live;
+    whenNear(() => {
+      for (const shot of root?.querySelectorAll<HTMLImageElement>('img[data-src]') ?? []) {
+        shot.src = shot.dataset.src ?? '';
+      }
+    }, '100% 0px');
+  };
+
+  const begin = () => {
+    if (!root) return;
+    if (!canDrawWater()) {
+      list();
+      return;
+    }
+    const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+    root.dataset.live = '';
+    if (target && !root.contains(target)) target.scrollIntoView({ behavior: 'instant' });
+    const build = async () => {
+      const { mountGallery } = await import('../pool/gallery');
+      await document.fonts.ready;
+      if (!mountGallery(root)) list();
+    };
+    whenNear(() => void build(), '150% 0px');
+    // A link to one area of work opens the gallery on it, from wherever the visit is.
+    if (target && root.contains(target)) root.scrollIntoView({ behavior: 'instant' });
+  };
+
+  if (document.readyState === 'complete') begin();
+  else addEventListener('load', begin, { once: true });
 </script>

@@ -5,7 +5,7 @@ experience:
     period: { start: '2024-07', end: null }
     summary: Desarrollo, operación y seguridad de los sistemas de información de una generadora de energía, e integración y análisis de sus datos operativos y financieros.
     highlights:
-      - Puse en producción 6 sistemas web propios que usan operación, compras, comunicaciones y finanzas.
+      - Puse en producción 7 sistemas propios que usan operación, compras, comunicaciones y finanzas.
       - Reconstruí el portal corporativo bilingüe (134 páginas) con accesibilidad WCAG 2.2 AA y despliegue con rollback automático.
       - Construí la bitácora digital de operación de cuatro plantas de generación y la telemetría de generación en tiempo real.
       - Rescaté un pipeline ETL heredado de facturación electrónica sin detener la operación.

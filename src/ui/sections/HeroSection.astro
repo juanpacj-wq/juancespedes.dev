@@ -1,238 +1,204 @@
 ---
-import monoFont from '@fontsource/fragment-mono/files/fragment-mono-latin-400-normal.woff2?url';
+import { getImage } from 'astro:assets';
 
-import type { Locale } from '../../domain/shared/locale';
-import AsciiArt from '../art/AsciiArt.astro';
+import relief from '../../assets/art/narcissus-relief.webp';
+import surfaceSmall from '../../assets/art/narcissus-surface-1200.webp';
+import surface from '../../assets/art/narcissus-surface-2000.webp';
 import type { Dictionary } from '../i18n/dictionary';
-import Badge from '../primitives/Badge.astro';
-import Button from '../primitives/Button.astro';
-import Container from '../primitives/Container.astro';
 
+/**
+ * The first screen: a name lying on the water, and Narcissus looking at it. The page ships the
+ * name and a still of the scene; src/ui/pool/hero.ts makes the water real after the page has
+ * loaded, where the browser has a graphics card and the visitor accepts motion (ADR 0035).
+ */
 interface Props {
   t: Dictionary;
-  locale: Locale;
 }
 
-const { t, locale } = Astro.props;
-const { roles } = t.hero;
+const { t } = Astro.props;
+const [first, ...rest] = t.profile.name.split(' ');
+const still = await getImage({ src: surfaceSmall, width: 1200, format: 'avif', quality: 60 });
 ---
 
-<!--
-  Two layers: the painting fills the hero as a backdrop, the content stands centred in front of
-  it, below Narcissus's face. The lamp follows the pointer anywhere on the stage
-  (data-ascii-stage).
--->
-<!--
-  The backdrop text is the largest paint of the page and is drawn in Fragment Mono, which the
-  browser would only find after the stylesheet: fetch it with the HTML.
--->
-<link rel="preload" href={monoFont} as="font" type="font/woff2" crossorigin />
-<!-- The hero slides up under the sticky bar (its height plus its border), so the painting fills the screen. -->
-<section class="hero relative isolate -mt-[calc(4rem+1px)] overflow-hidden" data-ascii-stage>
-  <div class="hero-art">
-    <AsciiArt
-      locale={locale}
-      alt={t.art.alt}
-      caption={t.art.caption}
-      characters={t.art.characters}
-      lightOn={t.art.lightOn}
-      lightOff={t.art.lightOff}
-    />
-  </div>
-  <!-- A pool of shadow behind the text, so it reads over the brightest paint. -->
-  <div class="hero-veil pointer-events-none absolute inset-0" aria-hidden="true"></div>
-  <Container class="hero-front relative flex min-h-svh flex-col items-center justify-center gap-6 pt-28 pb-24 text-center">
-    <Badge tone="success" status class="hero-badge">
-      {t.availability.available}
-    </Badge>
-    <!--
-      The headline is read once, whole, from the hidden copy. The visible one rotates the role
-      (the reference's title ticker): a column of roles, each moved up by the same step, plus a
-      copy of the first one at the end so the last step lands where it started.
-    -->
-    <h1 class="hero-title max-w-7xl font-display text-display font-medium" data-role-heading>
-      <span class="sr-only">{t.hero.headlineText}</span>
-      <span aria-hidden="true" class="block">
-        <span class="block">{t.hero.greeting}</span>
-        <span class="role-line">
-          {t.hero.rolePrefix && (
-            <span class="role-prefix" data-role-prefix>
-              {t.hero.rolePrefix}
-            </span>
-          )}
-          <span class="role-ticker text-accent-ink" data-role-ticker>
-            {[...roles, roles[0]].map((role) => (
-              <span class="role-ticker-item">{role}</span>
-            ))}
-          </span>
-        </span>
-      </span>
-    </h1>
-    <p class="max-w-2xl text-lead text-pretty text-muted">{t.hero.pitch}</p>
-    <div class="hero-actions flex flex-wrap justify-center gap-3 pt-2">
-      <Button href="#projects" icon="arrow-down" size="lg">
-        {t.hero.primaryCta}
-      </Button>
-      <Button href="#contact" variant="secondary" icon="arrow-right" size="lg">
-        {t.hero.secondaryCta}
-      </Button>
+<section class="hero" data-hero data-depth="night">
+  <div class="hero-stage" data-hero-stage>
+    <div class="hero-still" data-hero-still>
+      <img
+        src={still.src}
+        width={still.attributes.width}
+        height={still.attributes.height}
+        alt={t.art.alt}
+        loading="eager"
+        decoding="async"
+        class="hero-figure"
+      />
     </div>
-  </Container>
+    <canvas
+      class="hero-canvas"
+      data-hero-canvas
+      data-surface={surface.src}
+      data-surface-small={surfaceSmall.src}
+      data-relief={relief.src}
+      aria-hidden="true"
+    ></canvas>
+    <span class="hero-drop" data-hero-drop aria-hidden="true"></span>
+
+    <h1 class="hero-name">
+      <span data-hero-line>{first}</span> <span data-hero-line>{rest.join(' ')}</span>
+      <span class="sr-only">. {t.hero.headlineText}</span>
+    </h1>
+    <p class="hero-pitch">{t.hero.pitch}</p>
+  </div>
 </section>
 
 <script>
-  /*
-   * Rotates the role every few seconds, one full turn, then rests on the first role: moving text
-   * that never stops would need a pause control (WCAG 2.2.2). Only a transform changes, so no
-   * frame repaints the glyphs or moves anything around them. Without motion it never starts.
-   */
-  const HOLD_MS = 2600;
-  const ticker = document.querySelector<HTMLElement>('[data-role-ticker]');
-  const prefix = document.querySelector<HTMLElement>('[data-role-prefix]');
-  const first = ticker?.firstElementChild;
+  import { canDrawWater } from '../pool/support';
 
   /*
-   * The ticker is as wide as the longest role and each role is centred in it, so a short role
-   * leaves a gap between it and the prefix ("ingeniero"). The prefix closes the gap with a
-   * transform, never with layout, so nothing shifts. When the prefix wraps onto its own line
-   * (narrow screens) there is no gap to close.
+   * After the page has loaded and in idle time: the water is a second layer over a finished page,
+   * so it never competes with the first paint.
    */
-  const closeGap = (index: number) => {
-    if (!ticker || !prefix) return;
-    const role = ticker.children[index] as HTMLElement | undefined;
-    // Centres, not tops: the ticker's window is taller than the prefix's line (hero.css).
-    const centre = (element: HTMLElement) => element.offsetTop + element.offsetHeight / 2;
-    const sameLine = Math.abs(centre(prefix) - centre(ticker)) < 4;
-    const gap = role && sameLine ? (ticker.offsetWidth - role.offsetWidth) / 2 : 0;
-    prefix.style.setProperty('--gap', `${gap.toFixed(1)}px`);
+  const root = document.querySelector<HTMLElement>('[data-hero]');
+  const begin = () => {
+    if (!root || !canDrawWater()) return;
+    // The room to go under, taken at once so that nothing moves later.
+    root.dataset.wet = '';
+    void import('../pool/hero').then(({ mountHero }) => mountHero(root));
   };
-  if (ticker && prefix) {
-    void document.fonts.ready.then(() => {
-      closeGap(0);
-      // Slide only from now on: the first placement must not animate.
-      requestAnimationFrame(() => {
-        prefix.dataset['measured'] = '';
-      });
-    });
-    /*
-     * Measure again whenever a width that the gap depends on changes: the line, the ticker or any
-     * role. A role grows when its font arrives without the line changing size; watching only the
-     * line left a stale gap after a page change (from English to Spanish) until a reload.
-     */
-    const remeasure = new ResizeObserver(() => {
-      closeGap(Number(ticker.style.getPropertyValue('--role') || '0'));
-    });
-    for (const element of [ticker.parentElement ?? ticker, ticker, prefix, ...ticker.children]) {
-      remeasure.observe(element);
-    }
-    addEventListener('pageshow', () => {
-      closeGap(Number(ticker.style.getPropertyValue('--role') || '0'));
-    });
-  }
-
-  if (ticker && first && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-    const last = ticker.childElementCount - 1;
-    let index = 0;
-    let hovered = false;
-    const heading = ticker.closest('h1');
-    heading?.addEventListener('pointerenter', () => (hovered = true));
-    heading?.addEventListener('pointerleave', () => (hovered = false));
-
-    const tick = () => {
-      // Wait while the reader looks at it, or while nobody can see it.
-      if (hovered || document.hidden) {
-        setTimeout(tick, 600);
-        return;
-      }
-      index += 1;
-      ticker.style.setProperty('--role', String(index));
-      closeGap(index);
-    };
-    first.addEventListener('transitionend', () => {
-      if (index < last) {
-        setTimeout(tick, HOLD_MS);
-        return;
-      }
-      // The copy of the first role is showing: jump back to the real one without a transition.
-      ticker.dataset['settled'] = '';
-      ticker.style.setProperty('--role', '0');
-    });
-    setTimeout(tick, HOLD_MS);
-  }
+  if (document.readyState === 'complete') begin();
+  else addEventListener('load', begin, { once: true });
 </script>
 
 <style>
-  /* The painting as a backdrop covering the whole screen, bar included. It is drawn 10 % wider
-     than the screen so the figure, not the painting's dark margins, reaches both edges; the
-     overflow is cut from the empty top band first and the rest from the bottom, which fades
-     into the page. On a phone the crop leans to the left, where the head is. The size comes
-     from the screen, not from the section: on a phone the text sets the section's height, and
-     it changes when the fonts arrive, which would move the whole backdrop (a layout shift). */
-  .hero-art {
-    --anchor-x: 0.5;
-    --stage: 100svh;
+  .hero {
+    --pool-ground: var(--color-canvas);
+    --pool-tint: var(--color-water-tint);
+    --pool-ink: var(--color-ink);
+    --pool-code: var(--color-accent);
+    --pool-glint: var(--color-glint);
+    --pool-shallow: var(--color-shallow);
+    --pool-shadow: var(--color-deep);
+
+    position: relative;
+    height: 100svh;
+    background-color: var(--color-canvas);
+  }
+
+  .hero[data-wet] {
+    height: 220svh;
+  }
+
+  /* Measured by its own width: the chat panel narrows the page on wide screens. */
+  .hero-stage {
+    container-type: inline-size;
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  .hero-still,
+  .hero-canvas {
     position: absolute;
     inset: 0;
-    overflow: hidden;
+    width: 100%;
+    height: 100%;
+  }
+
+  .hero-still {
+    animation: hero-light 1.2s ease-out 1.3s both;
+  }
+
+  .hero[data-live] .hero-still {
+    visibility: hidden;
+  }
+
+  .hero-canvas {
+    visibility: hidden;
+  }
+
+  .hero-canvas[data-live] {
+    visibility: visible;
+  }
+
+  .hero-figure {
+    position: absolute;
+    bottom: 37%;
+    left: 62%;
+    width: auto;
+    height: min(66svh, 52cqi);
+    max-width: none;
+    translate: -50% 0;
+    mix-blend-mode: lighten;
+  }
+
+  .hero-drop {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 2.75rem;
+    border-radius: 2px;
+    background: linear-gradient(transparent, var(--color-ink));
+    opacity: 0;
+  }
+
+  .hero-name {
+    position: absolute;
+    inset-inline: var(--gutter);
+    bottom: 5svh;
     display: flex;
-    align-items: flex-start;
-    justify-content: flex-start;
+    justify-content: space-between;
+    font-family: var(--font-display);
+    font-size: min(14.9cqi, 34svh);
+    font-weight: 500;
+    line-height: 0.86;
+    letter-spacing: -0.06em;
+    white-space: nowrap;
+    pointer-events: none;
   }
 
-  .hero-art :global(.ascii-art) {
-    --width: max(var(--stage) * var(--ratio), 110%);
-    flex: none;
-    width: var(--width);
-    margin-inline-start: calc((100% - var(--width)) * var(--anchor-x));
-    margin-block-start: calc((var(--stage) - var(--width) / var(--ratio)) * 0.35);
+  .hero[data-live] .hero-name {
+    color: transparent;
   }
 
-  @media (max-width: 40rem) {
-    .hero-art {
-      --anchor-x: 0.3;
+  .hero-pitch {
+    position: absolute;
+    opacity: calc(1 - var(--dive, 0) * 3.4);
+    top: 40svh;
+    left: var(--gutter);
+    max-width: 19rem;
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  @media (max-aspect-ratio: 9/10) {
+    .hero-figure {
+      bottom: 43%;
+      left: 59%;
+      width: 134cqi;
+      height: auto;
+    }
+
+    .hero-name {
+      bottom: 12svh;
+      flex-direction: column;
+      font-size: 22.6cqi;
+    }
+
+    .hero-pitch {
+      top: 4.75rem;
+      right: var(--gutter);
+      max-width: 22rem;
     }
   }
 
-  .hero-art :global(.ascii-canvas) {
-    opacity: 0.5;
-    mask-image: linear-gradient(to bottom, black 62%, transparent 100%);
-  }
-
-  .hero-art :global(figcaption) {
-    position: absolute;
-    inset-inline: max(1rem, (100% - 80rem) / 2 + 2rem);
-    bottom: 0.75rem;
-    margin: 0;
-  }
-
-  /* The shade on top keeps the clear bar legible over the glyphs. */
-  .hero-veil {
-    background:
-      linear-gradient(color-mix(in srgb, var(--color-canvas) 75%, transparent), transparent 7rem),
-      radial-gradient(
-        ellipse 42% 46% at 50% 52%,
-        color-mix(in srgb, var(--color-canvas) 72%, transparent),
-        transparent 100%
-      ),
-      radial-gradient(
-        50% 60% at 50% 45%,
-        color-mix(in srgb, var(--color-accent) 8%, transparent),
-        transparent 70%
-      );
-  }
-
-  .hero :global(.hero-front) {
-    pointer-events: none;
-    text-shadow:
-      0 0 0.35rem var(--color-canvas),
-      0 0 1.25rem var(--color-canvas);
-  }
-
-  .hero :global(.hero-front > *) {
-    pointer-events: auto;
-  }
-
-  .hero-actions {
-    text-shadow: none;
+  @keyframes hero-light {
+    from {
+      opacity: 0;
+    }
   }
 </style>

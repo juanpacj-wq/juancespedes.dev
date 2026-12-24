@@ -1,1109 +1,846 @@
-@import './screen-placeholder.css';
-
 /*
- * Case study pages (src/ui/project/ProjectArticle.astro, ADR 0021).
+ * The chapters of a project page (src/ui/project/ProjectArticle.astro, ADR 0021 and ADR 0035).
  *
- * The page is complete without any of the motion below. Scroll-driven effects run only where
- * the browser supports view timelines, everything that moves stops with prefers-reduced-motion,
- * and no starting state lowers the contrast of text the accessibility checks can read: words
- * that light up start at the `subtle` ink (AA on both themes), never at a fainter one.
+ * The page is complete without any of the motion below. Scroll-driven effects run only where the
+ * browser supports view timelines, and everything that moves stops with prefers-reduced-motion.
  */
 
-@layer components {
-  /* ---------- Chapters ---------- */
+/* ---------- Chapters ---------- */
 
-  .cs-hook {
-    view-timeline: --cs-hook block;
-    color: var(--color-ink);
-  }
+.case-chapter {
+  padding: 9vh var(--gutter) 14vh;
+  scroll-margin-top: 0;
+}
 
-  /* Figure cards, constraint tiles: a bevelled surface with a light that follows the pointer. */
-  .cs-stat,
-  .cs-tile {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface-raised);
-    box-shadow: var(--shadow-bevel);
-    transition:
-      box-shadow 400ms var(--ease-out),
-      translate 400ms var(--ease-out);
-  }
+.case-chapter--water {
+  padding-top: 12vh;
+}
 
-  .cs-stat {
-    gap: 1rem;
-    padding: 1.75rem;
-  }
+/* The last chapter before a change of depth leaves room for the wave. */
+.case-chapter:has(+ .case-chapter--water),
+.case-lead:has(+ .case-chapter--water) {
+  padding-bottom: 24vh;
+}
 
-  .cs-tile {
-    gap: 0.75rem;
-    padding: 1.5rem;
-  }
+.case-heading {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  text-wrap: balance;
+}
 
-  @media (min-width: 40rem) {
-    .cs-stat--solo {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
-      column-gap: 2.5rem;
-      align-items: end;
-      padding: 2.5rem;
-    }
+.case-content {
+  margin-top: 7vh;
+}
 
-    .cs-stat--solo > :first-child {
-      grid-row: span 2;
-      font-size: var(--text-display);
-      line-height: 1;
-    }
-  }
+.case-text {
+  max-width: 46rem;
+  color: var(--color-muted);
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
 
-  .cs-stat::before,
-  .cs-tile::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(
-      22rem circle at var(--gx, 50%) var(--gy, 0%),
-      color-mix(in srgb, var(--color-accent) 12%, transparent),
-      transparent 60%
-    );
-    opacity: 0;
-    transition: opacity 400ms ease;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cs-stat:hover,
-    .cs-tile:hover {
-      box-shadow: var(--shadow-bevel), var(--shadow-lift);
-    }
-
-    .cs-stat:hover::before,
-    .cs-tile:hover::before {
-      opacity: 1;
-    }
-  }
-
-  /* Before and after: what changed for the people involved. */
-  .cs-before,
-  .cs-after {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    border-radius: var(--radius-card);
-    padding: 1.25rem 1.5rem;
-    text-wrap: pretty;
-  }
-
-  .cs-before {
-    border: 1px dashed var(--color-line-strong);
-    color: var(--color-muted);
-  }
-
-  .cs-after {
-    position: relative;
-    background:
-      linear-gradient(
-        120deg,
-        color-mix(in srgb, var(--color-success) 14%, transparent),
-        transparent 60%
-      ),
-      var(--color-surface-raised);
-    color: var(--color-ink);
-    box-shadow: var(--shadow-bevel);
-  }
-
-  .cs-shift-arrow {
-    display: grid;
-    place-items: center;
-    color: var(--color-accent-ink);
-  }
-
-  .cs-shift-arrow svg {
-    rotate: 90deg;
-  }
-
-  @media (min-width: 40rem) {
-    .cs-shift-arrow svg {
-      rotate: 0deg;
-    }
-  }
-
-  /* My role: a rail that fills as the reader goes down it. */
-  .cs-rail {
-    position: relative;
-  }
-
-  /* The steps sit above the line: each one is its own layer (the reveal animates it), and the
-     fill is painted after them, so without this the line crosses the numbers. */
-  .cs-rail > li {
-    z-index: 1;
-  }
-
-  .cs-rail::before,
-  .cs-rail::after {
-    content: '';
-    position: absolute;
-    z-index: 0;
-    top: 1.25rem;
-    bottom: 1.25rem;
-    left: 1.25rem;
-    width: 1px;
-    translate: -50% 0;
-    background-color: var(--color-line-strong);
-  }
-
-  .cs-rail::after {
-    transform-origin: 50% 0;
-    background: linear-gradient(var(--color-accent), var(--color-success));
-    scale: 1 0;
-  }
-
-  .cs-rail-dot {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    width: 2.5rem;
-    height: 2.5rem;
-    flex-shrink: 0;
-    place-items: center;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-surface-raised);
-    color: var(--color-accent-ink);
-    box-shadow: var(--shadow-bevel);
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
-  }
-
-  /* Decisions: cards that stack on wide screens as the reader scrolls past them. */
-  .cs-decision {
+@media (min-width: 60rem) {
+  .case-chapter--split {
     display: grid;
     gap: 2rem;
-    border-radius: var(--radius-panel);
-    background:
-      radial-gradient(
-        50% 80% at 0% 0%,
-        color-mix(in srgb, var(--color-accent) 7%, transparent),
-        transparent 70%
-      ),
-      var(--color-surface-raised);
-    padding: 1.75rem;
-    box-shadow: var(--shadow-bevel), var(--shadow-card);
+    grid-template-columns: 2fr 3fr;
   }
 
-  @media (min-width: 40rem) {
-    .cs-decision {
-      padding: 2.5rem;
-    }
+  .case-chapter--split .case-heading {
+    position: sticky;
+    top: 5rem;
+    align-self: start;
+    font-size: clamp(2.75rem, 1.2rem + 3.6vw, 5.25rem);
   }
 
-  @media (min-width: 64rem) {
-    .cs-decision {
-      position: sticky;
-      top: calc(6.5rem + var(--i) * 1.25rem);
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: 3rem;
-      padding: 3rem;
-    }
+  .case-chapter--split .case-content {
+    margin-top: 0.75rem;
+  }
+}
 
-    .cs-decisions {
-      padding-bottom: 2rem;
-    }
+/* ---------- Figures ---------- */
+
+.case-figures {
+  display: grid;
+  gap: 0 var(--gutter);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 32rem), 1fr));
+}
+
+.case-figures li {
+  --figure: clamp(3.5rem, 1rem + 7vw, 9.5rem);
+
+  padding-block: 1.5rem 4.5rem;
+}
+
+.case-figures .standing {
+  font-size: var(--figure);
+}
+
+.case-figure-what {
+  max-width: 26rem;
+  margin-top: calc(var(--figure) * 0.46);
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.case-figure-source {
+  max-width: 26rem;
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* ---------- The problem ---------- */
+
+.case-hook {
+  max-width: 24ch;
+  font-size: clamp(2.25rem, 0.9rem + 5vw, 6.25rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  view-timeline: --ink block;
+}
+
+.case-hook + .case-text {
+  margin: 12vh 0 0;
+}
+
+.case-shifts {
+  margin-top: 12vh;
+}
+
+.case-shifts li {
+  display: grid;
+  gap: 1.25rem var(--gutter);
+  padding-block: 1.25rem 2.5rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.case-shifts p {
+  max-width: 34rem;
+  font-size: var(--text-title);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  text-wrap: pretty;
+}
+
+.case-shifts p:first-child {
+  color: var(--color-muted);
+}
+
+.case-shifts p > span:first-child {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+}
+
+.case-shifts p:last-child {
+  font-weight: 500;
+}
+
+.case-questions li {
+  max-width: 30ch;
+  padding-block: 1.25rem;
+  font-size: clamp(1.625rem, 0.9rem + 2.4vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+@media (min-width: 60rem) {
+  .case-shifts li {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .cs-choice {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
-    padding: 1rem 1.25rem;
+  .case-hook + .case-text {
+    margin-left: 50%;
+  }
+}
+
+/* ---------- The product: screens standing on the water ---------- */
+
+.screen {
+  position: relative;
+  display: block;
+  -webkit-box-reflect: below 0
+    linear-gradient(transparent 76%, color-mix(in srgb, var(--color-ink) 26%, transparent));
+}
+
+.screen--phone,
+.screen--tablet {
+  overflow: hidden;
+  border: 0.375rem solid var(--color-frame);
+  border-radius: 1.75rem;
+}
+
+/* Waiting for its address: without JavaScript the noscript copy shows instead. */
+.screen img[data-deferred]:not([src]) {
+  display: none;
+}
+
+.shots-track {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--gutter);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-inline: var(--gutter);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-padding-inline: var(--gutter);
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.shot {
+  flex: 0 0 min(88vw, 76svh * 1.6);
+  scroll-snap-align: center;
+}
+
+.shot--tall {
+  flex-basis: min(62vw, 22rem);
+}
+
+.shot figcaption,
+.device figcaption {
+  position: relative;
+  max-width: 34rem;
+  padding-top: clamp(4.5rem, 13vh, 8rem);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  text-wrap: pretty;
+}
+
+.shot .screen {
+  cursor: zoom-in;
+}
+
+.shots-tabs {
+  display: flex;
+  gap: 0.5rem;
+  max-width: 24rem;
+  margin-top: 2rem;
+}
+
+.shots-tabs[hidden] {
+  display: none;
+}
+
+.shots-tab {
+  flex: 1;
+  min-height: 2.75rem;
+}
+
+.shots-bar {
+  display: block;
+  height: 1px;
+  background-color: var(--color-line-strong);
+  transition: height 300ms ease;
+}
+
+.shots-tab:hover .shots-bar,
+.shots-tab[aria-current] .shots-bar {
+  height: 3px;
+}
+
+.shots-bar span {
+  display: block;
+  height: 100%;
+  background-color: var(--color-ink);
+  scale: 0 1;
+  transform-origin: 0 50%;
+}
+
+.shots-tab[aria-current] .shots-bar span {
+  scale: 1 1;
+}
+
+.shots[data-playing] .shots-tab[aria-current] .shots-bar span {
+  animation: shots-fill var(--dwell, 6s) linear both;
+}
+
+.shots[data-paused] .shots-tab[aria-current] .shots-bar span {
+  animation-play-state: paused;
+}
+
+@keyframes shots-fill {
+  from {
+    scale: 0 1;
   }
 
-  /* Headline figures in the sans face: the display cut has no "+" and figures read as data. */
-  .cs-figure {
-    letter-spacing: -0.035em;
+  to {
+    scale: 1 1;
   }
+}
 
-  /* Results: a ledger of what is true now. */
-  .cs-outcome {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1.25rem;
-    border-bottom: 1px solid var(--color-line);
-    padding-block: 1.5rem;
+.devices {
+  margin-top: 18vh;
+}
+
+.devices h3 {
+  max-width: 14ch;
+  font-size: var(--text-heading);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.devices > p {
+  max-width: 34rem;
+  margin-top: 1.5rem;
+  color: var(--color-muted);
+}
+
+.devices-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 3rem var(--gutter);
+  margin-top: 5rem;
+}
+
+.device {
+  flex: 0 1 min(15rem, calc(50% - var(--gutter) / 2));
+}
+
+.device--tablet {
+  flex: 0 1 min(30rem, 100%);
+}
+
+.device figcaption {
+  min-height: calc(clamp(4.5rem, 13vh, 8rem) + 4.5em);
+}
+
+/* The enlarged view. */
+.lightbox {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 1rem var(--gutter);
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.lightbox-inner {
+  display: grid;
+  height: 100%;
+  gap: 1rem;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.lightbox img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.step {
+  display: grid;
+  width: 2.75rem;
+  height: 2.75rem;
+  place-items: center;
+  border: 1px solid var(--color-line-strong);
+  color: var(--color-ink);
+  transition:
+    background-color 300ms ease,
+    color 300ms ease;
+}
+
+.step:hover {
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+}
+
+/* ---------- The live report ---------- */
+
+.live-stage {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  max-height: 86svh;
+  margin-bottom: 1rem;
+  border: 1px solid var(--color-line-strong);
+}
+
+.live-stage a {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.live-stage iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.live-note {
+  max-width: 28rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 40rem) {
+  .live-stage {
+    aspect-ratio: 3 / 4;
   }
+}
 
-  .cs-outcome:first-child {
-    padding-top: 0;
+/* ---------- Role, constraints, results ---------- */
+
+.case-list li {
+  max-width: 46rem;
+  padding-block: 1.25rem;
+  font-size: var(--text-lead);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.case-list li + li {
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.case-list li:first-child {
+  padding-top: 0;
+}
+
+.case-list--large li {
+  font-size: clamp(1.375rem, 0.9rem + 1.5vw, 2.125rem);
+  font-weight: 500;
+  line-height: 1.18;
+  letter-spacing: -0.03em;
+}
+
+/* ---------- Decisions: one layer deeper each ---------- */
+
+#decisions {
+  padding: 12vh 0 0;
+}
+
+#decisions > .case-heading {
+  padding-inline: var(--gutter);
+}
+
+#decisions .case-content {
+  margin-top: 22vh;
+}
+
+.case-decision {
+  display: grid;
+  gap: 2rem var(--gutter);
+  padding: 7vh var(--gutter) 20vh;
+}
+
+.case-decision h3 {
+  max-width: 16ch;
+  font-size: clamp(2rem, 1.1rem + 3vw, 4.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.case-decision > div {
+  max-width: 42rem;
+}
+
+.case-decision > div > p {
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.case-decision dl {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
+}
+
+.case-decision dt {
+  font-size: 0.875rem;
+}
+
+.case-decision dd {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+@media (min-width: 60rem) {
+  .case-decision {
+    grid-template-columns: 1fr 1fr;
   }
+}
 
-  .cs-outcome-check {
-    display: grid;
-    width: 2rem;
-    height: 2rem;
-    margin-top: 0.125rem;
-    place-items: center;
-    border-radius: var(--radius-chip);
-    background-color: color-mix(in srgb, var(--color-success) 16%, transparent);
-    color: var(--color-success);
-    box-shadow: var(--shadow-glow);
-  }
+/* ---------- Architecture ---------- */
 
-  /* What I would do differently: set like quotations. */
-  .cs-lesson {
-    position: relative;
-    padding-left: 2.25rem;
-  }
+.arch-stage {
+  position: relative;
+  margin-top: 5rem;
+  isolation: isolate;
+}
 
-  .cs-lesson::before {
-    content: '\201C';
-    position: absolute;
-    top: -0.35em;
-    left: 0;
-    color: var(--color-accent-ink);
-    font-family: var(--font-display);
-    font-size: var(--text-display);
-    line-height: 1;
-  }
+.arch-layers {
+  display: grid;
+  gap: 2.5rem;
+}
 
-  /* ---------- The solution: screenshots (ProjectGallery.astro, ADR 0022) ---------- */
+.arch-layers > li > p {
+  padding-bottom: 0.75rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--color-line-strong);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
 
-  .cs-gallery {
-    display: flex;
-    flex-direction: column;
-    gap: 1.5rem;
-  }
+.arch-layers ul {
+  display: grid;
+  gap: 1rem;
+}
 
-  /* A row that snaps each slide to the centre; the next one peeks in from the side. */
-  .cs-gallery-track {
-    display: flex;
-    gap: 1.25rem;
-    overflow-x: auto;
-    overscroll-behavior-inline: contain;
-    padding-block: 0.5rem 1rem;
-    scroll-padding-inline: 8%;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
+.node {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--color-line-strong);
+  background-color: var(--color-canvas);
+  font-size: 0.875rem;
+  line-height: 1.4;
+  transition:
+    border-color 300ms ease,
+    opacity 300ms ease;
+}
 
-  .cs-gallery-track:focus-visible {
-    outline-offset: 6px;
-    border-radius: var(--radius-panel);
-  }
+.node span:first-child {
+  font-weight: 500;
+}
 
-  .cs-slide {
-    flex: 0 0 min(100%, 64rem);
-    scroll-snap-align: center;
-  }
+.node span + span {
+  color: var(--color-muted);
+}
 
-  /* A tall capture stays about as high as a wide one beside it, so the row has no empty band. */
-  .cs-slide--tall {
-    flex-basis: min(46%, 22rem);
-  }
-
-  @media (min-width: 40rem) {
-    .cs-slide--tall {
-      flex-basis: min(78%, 22rem);
-    }
-  }
-
-  .cs-frame {
-    position: relative;
-    display: block;
-    overflow: hidden;
-    border-radius: var(--radius-card);
-    background-color: var(--color-surface);
-    box-shadow: var(--shadow-bevel), var(--shadow-lift);
-    cursor: zoom-in;
-    transition: translate 500ms var(--ease-out);
-  }
-
-  .cs-frame--none {
-    background-color: transparent;
-    box-shadow: var(--shadow-lift);
-  }
-
-  .cs-frame--phone {
-    border: 0.5rem solid var(--color-frame);
-    border-radius: 2.25rem;
-  }
-
-  /* A screenshot waiting for its address (ProjectGallery.astro): nothing to show yet, and without
-     JavaScript the noscript copy next to it shows instead. */
-  .cs-frame img[data-deferred]:not([src]) {
-    display: none;
-  }
-
-  .cs-frame--phone img {
-    border-radius: 1.75rem;
-  }
-
-  .cs-frame--tablet {
-    border: 0.625rem solid var(--color-frame);
-    border-radius: 1.75rem;
-  }
-
-  .cs-frame--tablet img {
-    border-radius: 1.125rem;
-  }
-
-  /* The same site on phones and a tablet (ProjectScreens.astro). The devices wrap instead of
-     scrolling and stand on one baseline, so their different heights read as different screens. */
-  .cs-screens {
-    display: flex;
-    flex-direction: column;
-    gap: 2rem;
-    margin-top: 3.5rem;
-  }
-
-  .cs-screens-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: center;
-    gap: 2rem 1.25rem;
-  }
-
-  .cs-screen {
-    flex: 0 1 min(13rem, calc(50% - 0.625rem));
-  }
-
-  .cs-screen--tablet {
-    flex-basis: min(22rem, 100%);
-  }
-
-  /* Captions of up to three lines keep every device on the same baseline. */
-  .cs-screen-caption {
-    min-height: 4.5em;
-  }
-
-  .cs-frame-bar {
-    display: flex;
-    height: 2.25rem;
-    align-items: center;
-    gap: 0.375rem;
-    border-bottom: 1px solid var(--color-line);
-    background-color: var(--color-frame);
-    padding-inline: 1rem;
-  }
-
-  .cs-frame-bar i {
-    width: 0.625rem;
-    height: 0.625rem;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-line-strong);
-  }
-
-  .cs-frame-bar span {
-    overflow: hidden;
-    margin-left: 0.5rem;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-surface-raised);
-    padding: 0.125rem 0.75rem;
-    color: var(--color-subtle);
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-
-  .cs-frame-zoom {
-    position: absolute;
-    right: 0.875rem;
-    bottom: 0.875rem;
-    display: grid;
-    width: 2.5rem;
-    height: 2.5rem;
-    place-items: center;
-    border-radius: var(--radius-chip);
-    background: color-mix(in srgb, var(--color-surface-raised) 80%, transparent);
-    color: var(--color-ink);
-    box-shadow: var(--shadow-bevel);
-    opacity: 0;
-    backdrop-filter: blur(10px);
-    transition: opacity 300ms ease;
-  }
-
-  .cs-frame:hover .cs-frame-zoom,
-  .cs-frame:focus-visible .cs-frame-zoom {
-    opacity: 1;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    a.cs-frame:hover {
-      translate: 0 -4px;
-    }
-  }
-
-  /* Tabs with a bar that fills while a slide is on screen, then the gallery moves on. */
-  /* Numbered bars only: the caption already sits under each slide (ADR 0029). */
-  .cs-gallery-tabs {
-    display: grid;
+@media (min-width: 64rem) {
+  .arch-layers {
+    gap: clamp(2.5rem, 5vw, 6rem);
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
-    gap: 0.75rem;
-    max-width: 40rem;
   }
 
-  .cs-gallery-tabs[hidden] {
-    display: none;
-  }
-
-  .cs-gallery-tab {
+  .arch-layers > li {
     display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: start;
-    gap: 0.5rem 0.75rem;
-    border-radius: var(--radius-control);
-    padding: 0.25rem 0.25rem 0.5rem;
-    color: var(--color-muted);
-    transition: color 300ms ease;
+    align-content: start;
   }
 
-  .cs-gallery-tab:hover,
-  .cs-gallery-tab[aria-current] {
-    color: var(--color-ink);
-  }
-
-  .cs-gallery-tab-bar {
-    grid-column: 1 / -1;
-    height: 2px;
-    overflow: hidden;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-line);
-  }
-
-  .cs-gallery-tab-bar span {
-    display: block;
-    height: 100%;
-    transform-origin: 0 50%;
-    background-color: var(--color-accent);
-    scale: 0 1;
-  }
-
-  .cs-gallery-tab[aria-current] .cs-gallery-tab-bar span {
-    scale: 1 1;
-  }
-
-  .cs-gallery[data-playing] .cs-gallery-tab[aria-current] .cs-gallery-tab-bar span {
-    animation: cs-tab-fill var(--cs-dwell, 6s) linear both;
-  }
-
-  .cs-gallery[data-paused] .cs-gallery-tab[aria-current] .cs-gallery-tab-bar span {
-    animation-play-state: paused;
-  }
-
-  /* The enlarged view. */
-  .cs-lightbox {
-    width: min(100% - 2rem, 90rem);
-    max-width: none;
-    max-height: calc(100dvh - 2rem);
-    margin: auto;
-    border-radius: var(--radius-panel);
-    background-color: var(--color-surface);
-    padding: 1rem;
-    color: var(--color-ink);
-    box-shadow: var(--shadow-lift);
-  }
-
-  .cs-lightbox::backdrop {
-    background: color-mix(in srgb, var(--color-canvas) 82%, transparent);
-    backdrop-filter: blur(8px);
-  }
-
-  .cs-lightbox-inner {
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .cs-lightbox img {
-    width: 100%;
-    max-height: calc(100dvh - 9rem);
-    object-fit: contain;
-    border-radius: var(--radius-card);
-  }
-
-  /* ---------- Architecture ---------- */
-
-  .cs-arch {
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--color-ink) 9%, transparent) 1px,
-      transparent 1.5px
-    );
-    background-size: 20px 20px;
-  }
-
-  .cs-wires {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    display: none;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  @media (min-width: 64rem) {
-    .cs-wires {
-      display: block;
-    }
-  }
-
-  .cs-wire-line,
-  .cs-wire-flow {
-    fill: none;
-    stroke-linecap: round;
-    transition:
-      stroke 300ms ease,
-      opacity 300ms ease;
-  }
-
-  .cs-wire-line {
-    stroke: var(--color-line-strong);
-    stroke-width: 1.5;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-
-  .cs-wire-flow {
-    stroke: var(--color-accent);
-    stroke-width: 1.5;
-    stroke-dasharray: 2 10;
-    opacity: 0;
-  }
-
-  .cs-wire-packet {
-    fill: var(--color-accent);
-    opacity: 0;
-    transition: opacity 300ms ease;
-  }
-
-  [data-drawn] .cs-wire-line {
-    stroke-dashoffset: 0;
-    transition:
-      stroke-dashoffset 1.2s var(--ease-out) calc(var(--i) * 90ms),
-      stroke 300ms ease,
-      opacity 300ms ease;
-  }
-
-  [data-drawn] .cs-wire-flow {
-    opacity: 0.55;
-    transition: opacity 600ms ease calc(900ms + var(--i) * 90ms);
-  }
-
-  [data-drawn] .cs-wire-packet {
-    opacity: 0.9;
-  }
-
-  .cs-node {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-    border-radius: var(--radius-control);
-    background-color: var(--color-canvas);
-    padding: 0.875rem 1rem 0.875rem 1.75rem;
-    box-shadow:
-      var(--shadow-bevel),
-      0 0 0 1px var(--color-line);
-    transition:
-      box-shadow 300ms ease,
-      opacity 300ms ease,
-      translate 300ms var(--ease-out);
-  }
-
-  .cs-node-dot {
-    position: absolute;
-    top: 1.25rem;
-    left: 0.875rem;
-    width: 0.375rem;
-    height: 0.375rem;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 18%, transparent);
-  }
-
-  .cs-flow {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 1rem;
-    border-radius: var(--radius-card);
-    padding: 1rem 1.25rem;
-    box-shadow: inset 0 0 0 1px var(--color-line);
-    transition:
-      background-color 300ms ease,
-      box-shadow 300ms ease;
-  }
-
-  .cs-step {
-    display: grid;
-    width: 2.75rem;
-    height: 2.75rem;
-    place-items: center;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-surface-raised);
-    color: var(--color-ink);
-    box-shadow: var(--shadow-bevel);
-    transition: background-color 300ms ease;
-  }
-
-  .cs-step:hover {
-    background-color: var(--color-frame);
-  }
-
-  /* Focus on one part of the system: its wires and nodes light up, the rest steps back. */
-  [data-focus] .cs-node:not([data-on]) {
-    opacity: 0.45;
-  }
-
-  [data-focus] .cs-wire:not([data-on]) {
-    opacity: 0.25;
-  }
-
-  .cs-node[data-on] {
-    translate: 0 -2px;
-    box-shadow:
-      var(--shadow-bevel),
-      0 0 0 1px var(--color-accent),
-      0 0 24px -6px var(--color-accent);
-  }
-
-  .cs-wire[data-on] .cs-wire-line {
-    stroke: var(--color-accent);
-  }
-
-  .cs-wire[data-on] .cs-wire-flow {
-    opacity: 1;
-  }
-
-  .cs-flow[data-on] {
-    background-color: var(--color-surface-raised);
-    box-shadow:
-      inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 60%, transparent),
-      var(--shadow-bevel);
-  }
-
-  /* ---------- Closing ---------- */
-
-  /* The stack as one band of logos that moves and can be dragged (TechBand.astro, ADR 0023).
-     It spans the whole window; the article clips the overflow. */
-  .cs-bleed {
-    margin-inline: calc(50% - 50vw);
-  }
-
-  .cs-band {
-    width: min(100%, var(--cs-band-width, 100%));
-    margin-inline: auto;
-    overflow-x: auto;
-    border-block: 1px solid var(--color-line);
-    padding-block: 2.5rem;
-    cursor: grab;
-    mask-image: linear-gradient(
-      90deg,
-      transparent,
-      black 4rem,
-      black calc(100% - 4rem),
-      transparent
-    );
-    scrollbar-width: none;
-    touch-action: pan-y;
-    user-select: none;
-  }
-
-  .cs-band[data-live] {
-    overflow-x: hidden;
-  }
-
-  .cs-band[data-dragging] {
-    cursor: grabbing;
-  }
-
-  .cs-band-track {
-    display: flex;
-    width: max-content;
-    will-change: transform;
-  }
-
-  .cs-band-row {
-    display: flex;
-    align-items: center;
-    gap: 4rem;
-    padding-right: 4rem;
-  }
-
-  /* Without the script (no JavaScript) the band is a still set of logos that wraps, not a row to
-     scroll: a scroll region the keyboard cannot reach fails WCAG 2.1.1, and the lint preset keeps
-     tabindex off non-interactive elements. The copy that closes the loop is not needed. */
-  .cs-band:not([data-live]) {
-    overflow-x: visible;
-    cursor: auto;
-    mask-image: none;
-  }
-
-  .cs-band:not([data-live]) .cs-band-track {
-    width: auto;
-  }
-
-  .cs-band:not([data-live]) .cs-band-row {
-    flex-wrap: wrap;
-    justify-content: center;
-    row-gap: 2.5rem;
-    padding-inline: 2rem;
-  }
-
-  .cs-band:not([data-live]) .cs-band-row[aria-hidden] {
-    display: none;
-  }
-
-  .cs-band-item {
-    position: relative;
-    display: grid;
-    height: 4.5rem;
-    place-items: center;
-  }
-
-  .cs-band-logo {
-    width: auto;
-    height: 3.25rem;
-    color: var(--color-ink);
-    transition:
-      scale 400ms var(--ease-out),
-      filter 400ms ease;
-  }
-
-  /* The brand colour where it keeps 3:1 against the canvas, the ink colour otherwise. */
-  .cs-band-logo[data-on-dark] {
-    color: var(--brand);
-  }
-
-  /* A technology without a free logo: its name, sized to weigh about what a logo weighs. */
-  .cs-band-word {
-    color: var(--color-ink);
-    font-family: var(--font-display);
-    font-size: var(--text-quote);
-    font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.01em;
-    white-space: nowrap;
-  }
-
-  .cs-band-name {
-    position: absolute;
-    top: calc(100% + 0.25rem);
-    left: 50%;
-    color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: var(--text-eyebrow);
-    white-space: nowrap;
-    opacity: 0;
-    translate: -50% -0.25rem;
-    transition:
-      opacity 300ms ease,
-      translate 300ms var(--ease-out);
-  }
-
-  .cs-band-item:has(.cs-band-word) .cs-band-name {
-    display: none;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cs-band:not([data-dragging]) .cs-band-item:hover .cs-band-logo {
-      scale: 1.12;
-    }
-
-    .cs-band:not([data-dragging]) .cs-band-item:hover .cs-band-name {
-      opacity: 1;
-      translate: -50% 0;
-    }
-  }
-
-  .cs-cta {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
+  .arch-layers ul {
     gap: 1.5rem;
-    overflow: hidden;
-    border-radius: var(--radius-panel);
-    background:
-      radial-gradient(
-        55% 90% at 100% 100%,
-        color-mix(in srgb, var(--color-accent) 20%, transparent),
-        transparent 70%
-      ),
-      var(--color-surface);
-    padding: 2rem;
-    box-shadow: var(--shadow-bevel);
   }
+}
 
-  @media (min-width: 40rem) {
-    .cs-cta {
-      padding: 3.5rem;
-    }
-  }
+.wires {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
 
-  /* The next case: a card with its screen leaning out of the right edge, like the home page. */
-  .cs-next {
-    position: relative;
-    isolation: isolate;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border-radius: var(--radius-panel);
-    background:
-      radial-gradient(
-        50% 70% at 85% 70%,
-        color-mix(in srgb, var(--color-success) 14%, transparent),
-        transparent 75%
-      ),
-      var(--color-surface-raised);
-    box-shadow: var(--shadow-bevel);
-    transition: box-shadow 500ms var(--ease-out);
-  }
-
-  .cs-next-stage {
-    position: relative;
-    height: 16rem;
-  }
-
-  .cs-next-screen {
-    position: absolute;
-    inset: 2rem -3rem -3rem 1.5rem;
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-lift);
-    transform: rotate(-3deg);
-    transform-origin: 0 0;
-    transition: transform 700ms var(--ease-out);
-  }
-
-  @media (min-width: 64rem) {
-    .cs-next {
-      flex-direction: row;
-      min-height: 26rem;
-    }
-
-    .cs-next-stage {
-      height: auto;
-      flex: 1;
-    }
-
-    .cs-next-screen {
-      inset: 4rem -6rem -4rem 1rem;
-    }
-  }
-
-  .cs-next-cta {
-    display: inline-flex;
-    width: fit-content;
-    align-items: center;
-    gap: 0.5rem;
-    min-height: 2.75rem;
-    border-radius: var(--radius-chip);
-    background-color: var(--color-ink);
-    padding-inline: 1.25rem;
-    color: var(--color-canvas);
-    font-size: var(--text-small);
-    font-weight: 500;
-    transition: background-color 400ms var(--ease-out);
-  }
-
-  .cs-next-cta svg {
-    transition: translate 400ms var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cs-next:hover {
-      box-shadow: var(--shadow-bevel), var(--shadow-lift);
-    }
-
-    .cs-next:hover .cs-next-screen {
-      transform: rotate(-1deg) translate(-0.5rem, -0.75rem);
-    }
-
-    .cs-next:hover .cs-next-cta {
-      background-color: var(--color-accent);
-      color: var(--color-on-accent);
-    }
-
-    .cs-next:hover .cs-next-cta svg {
-      translate: 0.25rem 0;
-    }
-  }
-
-  .cs-next:focus-visible {
-    outline-offset: 4px;
-    border-radius: var(--radius-panel);
-  }
-
-  /* ---------- Floating chapter nav ---------- */
-
-  /* Left of the chat sphere and of the label it shows the first time (chat.css). */
-  .cs-chapters {
-    position: fixed;
-    right: 6rem;
-    bottom: 1.25rem;
-    left: 1rem;
-    z-index: 40;
-    display: flex;
-    justify-content: center;
-    pointer-events: none;
-  }
-
-  @media (min-width: 64rem) {
-    .cs-chapters {
-      right: 18rem;
-      left: 2rem;
-    }
-  }
-
-  .cs-chapters-list {
-    display: flex;
-    max-width: 100%;
-    gap: 0.125rem;
-    overflow-x: auto;
-    border-radius: var(--radius-chip);
-    background: color-mix(in srgb, var(--color-surface-raised) 78%, transparent);
-    padding: 0.3125rem;
-    box-shadow: var(--shadow-bevel), var(--shadow-lift);
-    pointer-events: auto;
-    scrollbar-width: none;
-    backdrop-filter: blur(16px) saturate(140%);
-    transition:
-      translate 600ms var(--ease-out),
-      opacity 400ms ease,
-      visibility 0s linear 600ms;
-  }
-
-  .cs-chapters[data-state='away'] .cs-chapters-list {
-    visibility: hidden;
-    opacity: 0;
-    translate: 0 calc(100% + 2rem);
-  }
-
-  .cs-chapters[data-state='in'] .cs-chapters-list {
-    transition:
-      translate 600ms var(--ease-out),
-      opacity 400ms ease,
-      visibility 0s;
-  }
-
-  .cs-chapters-link {
+@media (min-width: 64rem) {
+  .wires {
     display: block;
-    min-height: 2.25rem;
-    border-radius: var(--radius-chip);
-    padding: 0.5rem 0.75rem;
-    color: var(--color-muted);
-    font-size: var(--text-small);
-    line-height: 1.25rem;
-    white-space: nowrap;
-    transition:
-      background-color 300ms ease,
-      color 300ms ease;
-  }
-
-  .cs-chapters-link:hover {
-    color: var(--color-ink);
-  }
-
-  .cs-chapters-link[aria-current] {
-    background-color: var(--color-ink);
-    color: var(--color-canvas);
   }
 }
 
-/* ---------- Motion ---------- */
+.wire-line,
+.wire-flow {
+  fill: none;
+  transition:
+    stroke 300ms ease,
+    opacity 300ms ease;
+}
 
-@layer utilities {
+.wire-line {
+  stroke: var(--color-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.wire-flow {
+  stroke: var(--color-accent);
+  stroke-width: 1.5;
+  opacity: 0;
+}
+
+.wire-packet {
+  fill: var(--color-accent);
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+[data-drawn] .wire-line {
+  stroke-dashoffset: 0;
+  transition:
+    stroke-dashoffset 1.2s var(--ease-out) calc(var(--i) * 90ms),
+    stroke 300ms ease,
+    opacity 300ms ease;
+}
+
+[data-drawn] .wire-packet {
+  opacity: 0.9;
+}
+
+/* Focus on one part of the system: its wires and nodes light up, the rest steps back. */
+[data-focus] .node:not([data-on]) {
+  border-color: var(--color-line);
+}
+
+[data-focus] .wire:not([data-on]) {
+  opacity: 0.25;
+}
+
+.node[data-on] {
+  border-color: var(--color-accent);
+}
+
+.wire[data-on] .wire-flow {
+  opacity: 1;
+}
+
+.flows {
+  margin-top: 6rem;
+}
+
+.flows-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.flows h3 {
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.flows > ol {
+  display: grid;
+  gap: 0 var(--gutter);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.flow {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  padding-block: 1rem 1.25rem;
+  border-top: 1px solid var(--color-line-strong);
+  font-size: 0.875rem;
+  transition: border-color 300ms ease;
+}
+
+.flow-ends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  font-weight: 500;
+}
+
+.flow-what {
+  color: var(--color-muted);
+}
+
+.flow[data-on] {
+  border-color: var(--color-accent);
+}
+
+.flow[data-on] .flow-ends svg {
+  color: var(--color-accent-ink);
+}
+
+/* ---------- Closing ---------- */
+
+.case-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25em 0.8em;
+  font-size: clamp(1.5rem, 0.9rem + 1.9vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.04em;
+}
+
+.case-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2.5rem;
+  padding: 10vh var(--gutter) 26vh;
+}
+
+.case-cta h2 {
+  max-width: 11ch;
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+}
+
+/* The next project comes up out of the water at the end of this one. */
+.case-next {
+  position: relative;
+  display: block;
+  height: 100svh;
+  overflow: hidden;
+  view-timeline: --next block;
+}
+
+.case-next-label {
+  position: absolute;
+  top: 1.5rem;
+  left: var(--gutter);
+  z-index: 1;
+  font-size: 0.8125rem;
+}
+
+.case-next-screen {
+  position: absolute;
+  bottom: 36%;
+  left: 50%;
+  width: min(62vw, 54.5svh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  margin-left: calc(min(62vw, 54.5svh * var(--ratio)) / -2);
+  overflow: hidden;
+  -webkit-box-reflect: below 0
+    linear-gradient(transparent 55%, color-mix(in srgb, var(--color-ink) 30%, transparent));
+}
+
+.case-next-screen img {
+  width: 100%;
+  height: 100%;
+}
+
+.case-next-screen img:not([src]) {
+  visibility: hidden;
+}
+
+.case-next-name {
+  transition: translate 900ms var(--ease-water);
+}
+
+.case-next:hover .case-next-name {
+  translate: 0 -0.08em;
+}
+
+.case-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  padding: 2rem var(--gutter) 22vh;
+  font-size: 0.875rem;
+}
+
+.case-ways a {
+  padding-block: 0.375rem;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .case-next {
+    height: 88svh;
+  }
+
+  .case-next-screen {
+    bottom: 56%;
+    width: min(92vw, 36svh * var(--ratio));
+    margin-left: calc(min(92vw, 36svh * var(--ratio)) / -2);
+  }
+}
+
+@supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    @supports (animation-timeline: view()) {
-      /* The hook lights up word by word as it crosses the screen. */
-      .cs-hook .cs-w {
-        animation: cs-lit linear both;
-        animation-timeline: --cs-hook;
-        animation-range: cover calc(12% + var(--p) * 34%) cover calc(18% + var(--p) * 34%);
-      }
-
-      .cs-heading {
-        animation: cs-heading linear both;
-        animation-timeline: view();
-        animation-range: entry 10% entry 90%;
-      }
-
-      .cs-rail::after {
-        animation: cs-fill linear both;
-        animation-timeline: view();
-        animation-range: entry 60% cover 70%;
-      }
-
-      /* Slides away from the centre of the row step back a little: the frame shrinks and only the
-         picture dims, so the address bar and the caption keep full contrast. */
-      .cs-slide .cs-frame {
-        animation: cs-slide-scale linear both;
-        animation-timeline: view(inline);
-      }
-
-      .cs-slide .cs-frame img {
-        animation: cs-slide-dim linear both;
-        animation-timeline: view(inline);
-      }
+    .case-next-screen img {
+      animation: emerge linear both;
+      animation-timeline: --next;
+      animation-range: entry 35% contain 0%;
     }
   }
 }
 
-@keyframes cs-lit {
+@keyframes emerge {
   from {
-    color: var(--color-subtle);
+    translate: 0 100%;
   }
 }
 
-@keyframes cs-heading {
-  from {
-    filter: blur(8px);
-    translate: 0 0.3em;
-  }
+/* ---------- The chapters, along the bottom ---------- */
+
+.case-chapters {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 30;
+  background-color: var(--color-canvas);
+  font-size: 0.8125rem;
+  transition:
+    translate 700ms var(--ease-water),
+    background-color 350ms ease,
+    visibility 0s;
 }
 
-@keyframes cs-fill {
-  to {
-    scale: 1 1;
-  }
+.case-chapters[data-state='away'] {
+  visibility: hidden;
+  translate: 0 100%;
+  transition:
+    translate 700ms var(--ease-water),
+    visibility 0s linear 700ms;
 }
 
-@keyframes cs-tab-fill {
-  from {
-    scale: 0 1;
-  }
-
-  to {
-    scale: 1 1;
-  }
+.case-chapters ul {
+  display: flex;
+  gap: clamp(1rem, 1.8vw, 1.75rem);
+  padding-inline: var(--gutter) 7rem;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-@keyframes cs-slide-scale {
-  0%,
-  100% {
-    scale: 0.94;
-  }
-
-  35%,
-  65% {
-    scale: 1;
-  }
+.case-chapters a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--color-muted);
+  white-space: nowrap;
 }
 
-@keyframes cs-slide-dim {
-  0%,
-  100% {
-    opacity: 0.55;
-  }
+.case-chapters a:hover {
+  color: var(--color-ink);
+}
 
-  35%,
-  65% {
-    opacity: 1;
-  }
+.case-chapters a[aria-current] {
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
 }

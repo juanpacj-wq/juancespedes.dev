@@ -1,0 +1,295 @@
+/*
+ * The projects (ProjectsSection.astro). A plain list first; with `data-live` (gallery.ts) the
+ * section pins to the screen, the canvas shows the screens standing in the water and the list
+ * becomes the index on the left.
+ */
+.gallery {
+  --pool-ground: var(--color-canvas);
+  --pool-tint: var(--color-water-tint);
+  --pool-ink: var(--color-ink);
+  --pool-code: var(--color-accent);
+  --pool-glint: var(--color-glint);
+  --pool-shallow: var(--color-shallow);
+  --pool-shadow: var(--color-deep);
+
+  position: relative;
+  background-color: var(--color-canvas);
+}
+
+.gallery-canvas,
+.gallery-door,
+.gallery-caption {
+  display: none;
+}
+
+.gallery-index {
+  display: grid;
+  gap: 5rem;
+  padding: 7rem var(--gutter);
+}
+
+.gallery-title {
+  font-size: var(--text-giant);
+  font-weight: 500;
+  line-height: var(--text-giant--line-height);
+  letter-spacing: var(--text-giant--letter-spacing);
+}
+
+.gallery-area h3 {
+  margin-bottom: 1.5rem;
+  color: var(--color-subtle);
+  font-size: var(--text-title);
+}
+
+.gallery-area ol {
+  display: grid;
+  gap: 4.5rem var(--gutter);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
+}
+
+.gallery-item a {
+  display: grid;
+  gap: 1rem;
+}
+
+/* The screen and its reflection: the water, for whoever does not get the pool. */
+.gallery-shot {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background-color: var(--color-surface);
+  -webkit-box-reflect: below 0
+    linear-gradient(transparent 82%, color-mix(in srgb, var(--color-ink) 22%, transparent));
+}
+
+/* Waiting for its address, an image would draw its own frame. */
+.gallery-shot img:not([src]) {
+  visibility: hidden;
+}
+
+.gallery-shot noscript {
+  position: absolute;
+  inset: 0;
+}
+
+.gallery-shot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+}
+
+.gallery-name {
+  position: relative;
+  color: var(--color-ink);
+  font-size: var(--text-quote);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+
+/* ---------- The flooded gallery ---------- */
+
+.gallery[data-live] {
+  height: calc((var(--count) - 1) * 72svh + 100svh);
+}
+
+.gallery[data-live] .gallery-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.gallery[data-live] .gallery-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.gallery[data-live] .gallery-index {
+  position: absolute;
+  top: 4.75rem;
+  left: var(--gutter);
+  gap: 0.5rem;
+  padding: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5rem;
+}
+
+.gallery[data-live] :is(.gallery-title, .gallery-area h3) {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+}
+
+.gallery[data-live] .gallery-title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.gallery[data-live] .gallery-area {
+  display: grid;
+}
+
+/* Every line of the index is a target of 24 px (WCAG 2.2, 2.5.8). */
+.gallery[data-live] .gallery-area h3 a {
+  display: block;
+  width: fit-content;
+}
+
+.gallery[data-live] .gallery-area ol {
+  display: block;
+}
+
+.gallery[data-live] .gallery-shot {
+  display: none;
+}
+
+.gallery[data-live] .gallery-item a {
+  display: block;
+  width: fit-content;
+  color: var(--color-subtle);
+  transition:
+    color 300ms ease,
+    translate 700ms var(--ease-water);
+}
+
+.gallery[data-live] .gallery-name {
+  color: inherit;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+  letter-spacing: 0;
+}
+
+.gallery[data-live] .gallery-item a:hover {
+  color: var(--color-ink);
+}
+
+.gallery[data-live] .gallery-item a[aria-current] {
+  color: var(--color-accent-ink);
+  translate: 0.75rem 0;
+}
+
+.gallery[data-live] .gallery-door {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: block;
+  overflow: hidden;
+}
+
+.gallery-door img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top left;
+  visibility: hidden;
+}
+
+.gallery-door[data-open] img {
+  visibility: visible;
+}
+
+.gallery-door-label {
+  position: absolute;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.5rem 0.875rem;
+  background-color: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: 0.8125rem;
+  opacity: 0;
+  translate: 0 0.75rem;
+  transition:
+    opacity 250ms ease,
+    translate 600ms var(--ease-water);
+}
+
+.gallery-door:hover .gallery-door-label {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.gallery[data-live] .gallery-caption {
+  position: absolute;
+  right: 7rem;
+  bottom: 1.5rem;
+  left: var(--gutter);
+  display: grid;
+  font-weight: 500;
+  opacity: var(--ink, 1);
+  pointer-events: none;
+}
+
+.gallery-caption p {
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  grid-area: 1 / 1;
+  color: var(--color-ink);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  visibility: hidden;
+}
+
+.gallery-caption p[data-current] {
+  visibility: visible;
+}
+
+.gallery-caption p span:last-child {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+/* On a low screen the whole index would reach the name: only the area in front unfolds. */
+@media (min-aspect-ratio: 9/10) and (max-height: 48.75rem) {
+  .gallery[data-live] .gallery-area:not(:has([data-gallery-area][data-current])) ol {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .gallery[data-live] .gallery-index {
+    right: var(--gutter);
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+  }
+
+  .gallery[data-live] .gallery-area ol {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .gallery[data-live] .gallery-area h3 a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    color: var(--color-subtle);
+  }
+
+  .gallery[data-live] .gallery-area h3 a[data-current] {
+    color: var(--color-accent-ink);
+  }
+
+  .gallery[data-live] .gallery-caption p {
+    display: grid;
+    gap: 0.25rem;
+  }
+}

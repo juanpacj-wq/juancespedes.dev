@@ -1,0 +1,38 @@
+---
+import Waterline from '../motion/Waterline.astro';
+
+/**
+ * One chapter of a project page. Each stands at a depth of the water (global.css); `water` draws
+ * the surface on its top edge, for the first chapter at a new depth. `split` puts the title in a
+ * column beside the content. The section is what the chapter nav (`data-chapter`) follows.
+ */
+interface Props {
+  id: string;
+  title: string;
+  depth: string;
+  water?: boolean;
+  split?: boolean;
+}
+
+const { id, title, depth, water = false, split = false } = Astro.props;
+---
+
+<section
+  id={id}
+  aria-labelledby={`${id}-title`}
+  data-chapter
+  data-depth={depth}
+  class:list={[
+    'case-chapter depth',
+    split && 'case-chapter--split',
+    water && 'case-chapter--water',
+  ]}
+>
+  {water && <Waterline />}
+  <h2 id={`${id}-title`} class="case-heading" data-surface>
+    {title}
+  </h2>
+  <div class="case-content">
+    <slot />
+  </div>
+</section>

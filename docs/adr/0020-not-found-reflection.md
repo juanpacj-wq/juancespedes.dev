@@ -1,6 +1,6 @@
 # 0020. The 404 as a reflection: a "404" solid drawn in ASCII, mirrored under a waterline
 
-- Status: accepted
+- Status: superseded by [0035](0035-still-water.md)
 - Date: 2026-10-13
 - Amends: [0018](0018-chiaroscuro-redesign.md) (the art primitives)
 

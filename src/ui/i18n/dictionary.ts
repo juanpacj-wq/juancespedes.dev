@@ -13,7 +13,7 @@ const es = {
   meta: {
     siteName: 'Juan Céspedes',
     defaultDescription:
-      'Ingeniero de sistemas en Barranquilla: desarrollo full-stack, datos y automatización. Seis sistemas en producción, casos de estudio y servicios.',
+      'Ingeniero de sistemas en Barranquilla: desarrollo full-stack, datos y automatización. Siete sistemas en producción, casos de estudio y servicios.',
   },
   a11y: {
     skipToContent: 'Saltar al contenido',
@@ -28,6 +28,8 @@ const es = {
     skills: 'Stack',
     services: 'Servicios',
     contact: 'Contacto',
+    menu: 'Menú',
+    close: 'Cerrar',
   },
   language: {
     switchTo: 'Read this page in English',
@@ -43,10 +45,10 @@ const es = {
     portraitAlt: 'Retrato de Juan Céspedes',
   },
   footer: {
-    builtInPublic: 'Construido en público.',
     sourceCode: 'Código fuente',
     rights: 'Contenido © Juan Pablo Céspedes. Código con licencia MIT.',
     privacy: 'Aviso de privacidad',
+    art: 'Narciso: Caravaggio, 1597 a 1599. Flores: Hans Simon Holtzbecker, hacia 1650. Obras en dominio público.',
   },
   metric: {
     source: 'Fuente',
@@ -56,48 +58,32 @@ const es = {
     to: 'a',
   },
   hero: {
-    greeting: 'Hola, soy Juan,',
-    rolePrefix: 'ingeniero',
-    /** Rotated in the headline after `rolePrefix`; the first one is what shows without motion. */
-    roles: ['full-stack', 'de datos', 'backend', 'de automatización', 'de IA aplicada'],
-    /** The whole headline for screen readers and search, read once instead of the rotation. */
+    /** Read after the name by screen readers and search engines. */
     headlineText:
       'Hola, soy Juan, ingeniero full-stack, de datos, backend, de automatización y de IA aplicada.',
     pitch:
       'Desde 2020 construyo aplicaciones web, flujos de datos y automatizaciones. Hoy opero los sistemas internos de una generadora de energía. Vivo en Barranquilla, Colombia.',
-    primaryCta: 'Ver proyectos',
-    secondaryCta: 'Hablemos',
   },
   art: {
-    alt: 'Narciso de Caravaggio dibujado con caracteres de texto: un joven se inclina sobre el borde del agua para mirar su reflejo.',
-    caption: 'Narciso (detalle) · Caravaggio, hacia 1597-1599',
-    characters: '{count} caracteres',
-    lightOn: 'Encender la luz',
-    lightOff: 'Apagar la luz',
+    alt: 'Narciso, de Caravaggio: un joven se inclina sobre el borde del agua para mirar su reflejo.',
+    flowers: 'Cinco narcisos en flor de una lámina botánica del siglo XVII.',
   },
+  statement:
+    'Narciso se quedó en la superficie. Yo construyo la interfaz y también lo que hay debajo: los datos, los servicios y los servidores donde corre.',
   about: {
     title: 'Sobre mí',
     paragraphs: [
       'Trabajo por entregables, a precio fijo y en remoto. Me gusta que el resultado se pueda medir: menos horas manuales, menos errores y datos a tiempo.',
     ],
-    localTime: 'Hora local',
     experience: 'Experiencia',
     education: 'Formación',
-    basedIn: 'Barranquilla, Colombia · hora local',
   },
   projects: {
     empty: 'Todavía no hay proyectos publicados con esa capacidad.',
-    stack: 'Tecnologías',
-    anonymized: 'Anonimizado',
     featuredTitle: 'Proyectos',
     viewCase: 'Ver caso de estudio',
-    viewProject: 'Ver proyecto',
-    stageRail: 'Ir a un proyecto',
-    tracks: 'Áreas de trabajo',
-    nextTrack: 'Siguiente',
     menu: 'Proyectos por área',
     menuToggle: 'Abrir los proyectos por área',
-    menuCount: 'proyectos',
   },
   capabilities: {
     title: 'Stack',
@@ -106,29 +92,21 @@ const es = {
     title: 'Resultados',
   },
   services: {
-    eyebrow: 'Servicios',
     title: 'Servicios',
     from: 'desde',
     quoted: 'Por cotización',
-    scope: 'Alcance',
-    featured: 'Lo que más hago',
     currencyNote: 'Valores en pesos colombianos (COP).',
     deliverables: 'Recibes',
     processTitle: 'Cómo trabajamos',
     cta: 'Cuéntame tu proyecto',
   },
   credentials: {
-    eyebrow: 'Credenciales',
     title: 'Certificaciones',
     verify: 'Verificar',
   },
   contact: {
-    eyebrow: 'Contacto',
     title: 'Hablemos',
     description: 'Respondo en menos de 24 horas hábiles.',
-    emailLabel: 'Correo directo',
-    railLabel: 'Contacto directo',
-    elsewhere: 'También en',
   },
   form: {
     name: 'Nombre',
@@ -170,7 +148,6 @@ const es = {
     facts: 'Ficha del proyecto',
     role: 'Rol',
     period: 'Periodo',
-    kind: 'Tipo',
     stack: 'Tecnologías',
     links: 'Enlaces públicos',
     anonymizedNote:
@@ -197,7 +174,6 @@ const es = {
     automates: 'Qué automatiza',
     more: 'Más proyectos',
     previous: 'Anterior',
-    next: 'Siguiente',
     nextCase: 'Siguiente caso',
     solution: 'La solución',
     enlarge: 'Ampliar imagen',
@@ -214,7 +190,6 @@ const es = {
     previousStep: 'Paso anterior',
     nextStep: 'Paso siguiente',
     ctaTitle: '¿Trabajas en algo parecido?',
-    ctaBody: 'Escríbeme y cuéntame qué necesitas.',
     ctaContact: 'Escríbeme',
     liveReport: 'Pruébalo en vivo',
     liveReportOpen: 'Cargar el informe interactivo',
@@ -281,7 +256,6 @@ const es = {
     copied: 'Correo copiado',
   },
   notes: {
-    eyebrow: 'Notas',
     title: 'Notas técnicas',
     description:
       'Cómo construí o resolví cosas concretas, con el detalle que no cabe en un caso de estudio.',
@@ -293,7 +267,6 @@ const es = {
     contents: 'En esta nota',
   },
   now: {
-    eyebrow: 'Ahora',
     title: 'En qué estoy ahora',
     description:
       'Lo que tiene mi atención en este momento: trabajo, lo que estoy construyendo y lo que estoy aprendiendo.',
@@ -301,7 +274,6 @@ const es = {
     about: 'Qué es una página "ahora"',
   },
   notFound: {
-    eyebrow: 'Error 404',
     title: 'Esta página no existe',
     description:
       'La dirección cambió o tiene un error. Los proyectos, los servicios y el contacto siguen en el inicio.',
@@ -324,21 +296,18 @@ const es = {
   trackLabels: {
     'full-stack': {
       label: 'Full-stack',
-      blurb: 'Aplicaciones web completas, en producción y con usuarios reales.',
     },
     analytics: {
       label: 'Analítica',
-      blurb: 'Informes en Power BI, cada uno con una réplica pública sobre datos de prueba.',
     },
     automation: {
       label: 'IA y automatización',
-      blurb: 'Agentes, servidores MCP y procesos de datos que trabajan solos.',
     },
   },
 } as const satisfies Record<string, unknown> & {
   capabilityLabels: Record<Capability, string>;
   kindLabels: Record<ProjectKind, string>;
-  trackLabels: Record<ProjectTrack, { label: string; blurb: string }>;
+  trackLabels: Record<ProjectTrack, { label: string }>;
   form: Record<string, unknown> & {
     fieldErrors: Partial<Record<`${ContactField}.${ContactIssueCode}`, string>>;
   };
@@ -351,7 +320,7 @@ const en: Dictionary = {
   meta: {
     siteName: 'Juan Céspedes',
     defaultDescription:
-      'Systems engineer in Barranquilla, Colombia: full-stack development, data and automation. Six systems in production, case studies and services.',
+      'Systems engineer in Barranquilla, Colombia: full-stack development, data and automation. Seven systems in production, case studies and services.',
   },
   a11y: {
     skipToContent: 'Skip to content',
@@ -366,6 +335,8 @@ const en: Dictionary = {
     skills: 'Stack',
     services: 'Services',
     contact: 'Contact',
+    menu: 'Menu',
+    close: 'Close',
   },
   language: {
     switchTo: 'Leer esta página en español',
@@ -381,10 +352,10 @@ const en: Dictionary = {
     portraitAlt: 'Portrait of Juan Céspedes',
   },
   footer: {
-    builtInPublic: 'Built in public.',
     sourceCode: 'Source code',
     rights: 'Content © Juan Pablo Céspedes. Code under the MIT license.',
     privacy: 'Privacy notice',
+    art: 'Narcissus: Caravaggio, 1597 to 1599. Flowers: Hans Simon Holtzbecker, about 1650. Works in the public domain.',
   },
   metric: {
     source: 'Source',
@@ -394,52 +365,30 @@ const en: Dictionary = {
     to: 'to',
   },
   hero: {
-    greeting: "Hi, I'm Juan,",
-    // The article changes with the role (a / an), so it lives in each role.
-    rolePrefix: '',
-    roles: [
-      'a full-stack engineer',
-      'a data engineer',
-      'a backend engineer',
-      'an automation engineer',
-      'an applied AI engineer',
-    ],
     headlineText: "Hi, I'm Juan, a full-stack, data, backend, automation and applied AI engineer.",
     pitch:
       'Building web applications, data pipelines and automations since 2020. Today I run the internal systems of a power generation company. Based in Barranquilla, Colombia.',
-    primaryCta: 'See projects',
-    secondaryCta: "Let's talk",
   },
   art: {
-    alt: "Caravaggio's Narcissus drawn with text characters: a young man leans over the edge of the water to look at his reflection.",
-    caption: 'Narcissus (detail) · Caravaggio, about 1597-1599',
-    characters: '{count} characters',
-    lightOn: 'Turn on the light',
-    lightOff: 'Turn off the light',
+    alt: "Caravaggio's Narcissus: a young man leans over the edge of the water to look at his reflection.",
+    flowers: 'Five narcissi in bloom from a seventeenth-century botanical plate.',
   },
+  statement:
+    'Narcissus stayed at the surface. I build the interface and also what is underneath: the data, the services and the servers it runs on.',
   about: {
     title: 'About',
     paragraphs: [
       'I work per deliverable, at a fixed price and remotely. I like results you can measure: fewer manual hours, fewer errors and data on time.',
     ],
-    localTime: 'Local time',
     experience: 'Experience',
     education: 'Education',
-    basedIn: 'Barranquilla, Colombia · local time',
   },
   projects: {
     empty: 'No published projects with that capability yet.',
-    stack: 'Technologies',
-    anonymized: 'Anonymized',
     featuredTitle: 'Work',
     viewCase: 'View case study',
-    viewProject: 'View project',
-    stageRail: 'Go to a project',
-    tracks: 'Areas of work',
-    nextTrack: 'Next',
     menu: 'Projects by area',
     menuToggle: 'Open the projects by area',
-    menuCount: 'projects',
   },
   capabilities: {
     title: 'Stack',
@@ -448,29 +397,21 @@ const en: Dictionary = {
     title: 'Results',
   },
   services: {
-    eyebrow: 'Services',
     title: 'Services',
     from: 'from',
     quoted: 'Custom quote',
-    scope: 'Scope',
-    featured: 'My core work',
     currencyNote: 'Prices in US dollars (USD).',
     deliverables: 'You get',
     processTitle: 'How we work',
     cta: 'Tell me about your project',
   },
   credentials: {
-    eyebrow: 'Credentials',
     title: 'Certifications',
     verify: 'Verify',
   },
   contact: {
-    eyebrow: 'Contact',
     title: "Let's talk",
     description: 'I reply within one business day.',
-    emailLabel: 'Direct email',
-    railLabel: 'Direct contact',
-    elsewhere: 'Also on',
   },
   form: {
     name: 'Name',
@@ -512,7 +453,6 @@ const en: Dictionary = {
     facts: 'Project facts',
     role: 'Role',
     period: 'Period',
-    kind: 'Type',
     stack: 'Technologies',
     links: 'Public links',
     anonymizedNote:
@@ -539,7 +479,6 @@ const en: Dictionary = {
     automates: 'What it automates',
     more: 'More projects',
     previous: 'Previous',
-    next: 'Next',
     nextCase: 'Next case',
     solution: 'The solution',
     enlarge: 'Enlarge image',
@@ -556,7 +495,6 @@ const en: Dictionary = {
     previousStep: 'Previous step',
     nextStep: 'Next step',
     ctaTitle: 'Working on something similar?',
-    ctaBody: 'Write to me and tell me what you need.',
     ctaContact: 'Get in touch',
     liveReport: 'Try it live',
     liveReportOpen: 'Load the interactive report',
@@ -622,7 +560,6 @@ const en: Dictionary = {
     copied: 'Email address copied',
   },
   notes: {
-    eyebrow: 'Notes',
     title: 'Technical notes',
     description:
       'How I built or solved specific things, with the detail that does not fit in a case study.',
@@ -634,7 +571,6 @@ const en: Dictionary = {
     contents: 'In this note',
   },
   now: {
-    eyebrow: 'Now',
     title: 'What I am doing now',
     description:
       'What has my attention at this moment: work, what I am building and what I am learning.',
@@ -642,7 +578,6 @@ const en: Dictionary = {
     about: 'What a "now" page is',
   },
   notFound: {
-    eyebrow: 'Error 404',
     title: 'This page does not exist',
     description:
       'The address changed or has a typo. Projects, services and contact are still on the home page.',
@@ -665,15 +600,12 @@ const en: Dictionary = {
   trackLabels: {
     'full-stack': {
       label: 'Full-stack',
-      blurb: 'Complete web applications, in production with real users.',
     },
     analytics: {
       label: 'Analytics',
-      blurb: 'Power BI reports, each with a public replica on test data.',
     },
     automation: {
       label: 'AI & automation',
-      blurb: 'Agents, MCP servers and data pipelines that run on their own.',
     },
   },
 };

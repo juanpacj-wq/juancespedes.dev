@@ -4,7 +4,6 @@
  * governs it in both languages; the two texts must say the same thing.
  */
 import BaseLayout from '../../ui/layouts/BaseLayout.astro';
-import Container from '../../ui/primitives/Container.astro';
 import { homeSectionPath } from '../../ui/i18n/routes';
 import TextLink from '../../ui/primitives/TextLink.astro';
 import { SITE } from '../../ui/site';
@@ -19,14 +18,12 @@ const UPDATED = 'October 12, 2026';
   locale="en"
   route={{ page: 'privacy' }}
 >
-  <Container class="max-w-3xl py-16 sm:py-24">
-    <article class="flex flex-col gap-6 text-muted [&_h2]:mt-6 [&_h2]:text-title [&_h2]:font-medium [&_h2]:text-ink">
-      <header class="flex flex-col gap-3">
-        <p class="font-mono text-eyebrow tracking-widest text-accent-ink uppercase">Privacy</p>
-        <h1 class="text-heading font-semibold text-ink">Privacy notice</h1>
-        <p class="font-mono text-small text-subtle">Last updated: {UPDATED}</p>
-      </header>
-
+  <article class="page depth" data-depth="bank">
+    <header>
+      <h1 class="page-title">Privacy notice</h1>
+      <p class="page-date">Last updated: {UPDATED}</p>
+    </header>
+    <div class="page-text">
       <h2>Data controller</h2>
       <p>
         Juan Pablo Céspedes, systems engineer, Barranquilla, Colombia. Email:{' '}
@@ -78,6 +75,6 @@ const UPDATED = 'October 12, 2026';
       <p>
         <TextLink href={homeSectionPath('en', 'contact')}>Back to the contact form</TextLink>
       </p>
-    </article>
-  </Container>
+    </div>
+  </article>
 </BaseLayout>

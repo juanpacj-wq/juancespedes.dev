@@ -26,7 +26,7 @@ const screens = await Promise.all(
   images.map(async (image) => {
     const tablet = frameFor(slug, image) === 'tablet';
     const widths = [...(tablet ? SCREENSHOT_WIDTHS.tablet : SCREENSHOT_WIDTHS.phone)];
-    const sizes = tablet ? '(min-width: 640px) 22rem, 92vw' : '(min-width: 640px) 13rem, 44vw';
+    const sizes = tablet ? '(min-width: 33rem) 30rem, 94vw' : '(min-width: 33rem) 15rem, 46vw';
     const [avif, webp] = await Promise.all(
       (['avif', 'webp'] as const).map((format) =>
         getImage({ src: image.src, widths, sizes, format, quality: SCREENSHOT_QUALITY[format] }),
@@ -48,18 +48,14 @@ const screens = await Promise.all(
 );
 ---
 
-<div class="cs-screens">
-  <div class="flex max-w-2xl flex-col gap-3">
-    <h3 class="font-display text-title font-medium text-balance text-ink sm:text-quote">
-      {t.project.responsive}
-    </h3>
-    {intro && <p class="text-body text-pretty text-muted">{intro}</p>}
-  </div>
-  <ul class="cs-screens-row" aria-label={t.project.screens}>
+<div class="devices">
+  <h3>{t.project.responsive}</h3>
+  {intro && <p>{intro}</p>}
+  <ul class="devices-row" aria-label={t.project.screens}>
     {screens.map(({ tablet, sizes, avif, webp, caption }) => (
-      <li class:list={['cs-screen', tablet && 'cs-screen--tablet']}>
-        <figure class="flex flex-col gap-3">
-          <div class:list={['cs-frame', tablet ? 'cs-frame--tablet' : 'cs-frame--phone']}>
+      <li class:list={['device', tablet && 'device--tablet']}>
+        <figure>
+          <div class:list={['screen', tablet ? 'screen--tablet' : 'screen--phone']}>
             <picture>
               <source type="image/avif" data-srcset={avif} sizes={sizes} />
               <source type="image/webp" data-srcset={webp.srcset} sizes={sizes} />
@@ -87,9 +83,7 @@ const screens = await Promise.all(
               />
             </noscript>
           </div>
-          <figcaption class="cs-screen-caption text-small text-pretty text-muted">
-            {caption}
-          </figcaption>
+          <figcaption>{caption}</figcaption>
         </figure>
       </li>
     ))}

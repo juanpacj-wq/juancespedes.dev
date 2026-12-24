@@ -19,31 +19,22 @@ interface Props {
 
 const { t, architecture } = Astro.props;
 const labels = nodeLabels(architecture);
-const two = (n: number) => String(n + 1).padStart(2, '0');
 ---
 
-<figure class="flex flex-col gap-10" data-arch>
-  <figcaption class="max-w-3xl text-lead text-pretty text-muted">{architecture.summary}</figcaption>
+<figure class="arch" data-arch>
+  <figcaption class="case-text">{architecture.summary}</figcaption>
 
-  <div class="cs-arch relative isolate overflow-hidden rounded-panel bg-surface p-5 shadow-bevel sm:p-8 lg:p-12">
-    <svg class="cs-wires" aria-hidden="true" data-wires></svg>
-    <ol
-      aria-label={t.project.diagram}
-      class="relative grid gap-10 lg:grid-flow-col lg:auto-cols-fr lg:gap-20"
-    >
-      {architecture.layers.map((layer, index) => (
-        <li class="flex flex-col gap-4">
-          <p class="flex items-center gap-3 font-mono text-eyebrow tracking-widest uppercase">
-            <span class="text-accent-ink">{two(index)}</span>
-            <span class="text-muted">{layer.name}</span>
-            <span class="h-px flex-1 bg-line" aria-hidden="true" />
-          </p>
-          <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+  <div class="arch-stage">
+    <svg class="wires" aria-hidden="true" data-wires></svg>
+    <ol aria-label={t.project.diagram} class="arch-layers">
+      {architecture.layers.map((layer) => (
+        <li>
+          <p>{layer.name}</p>
+          <ul>
             {layer.nodes.map((node) => (
-              <li class="cs-node" data-node={node.id}>
-                <span class="cs-node-dot" aria-hidden="true" />
-                <span class="text-small font-medium text-ink">{node.label}</span>
-                {node.detail && <span class="text-small text-muted">{node.detail}</span>}
+              <li class="node" data-node={node.id}>
+                <span>{node.label}</span>
+                {node.detail && <span>{node.detail}</span>}
               </li>
             ))}
           </ul>
@@ -53,36 +44,31 @@ const two = (n: number) => String(n + 1).padStart(2, '0');
   </div>
 
   {architecture.flows.length > 0 && (
-    <div class="flex flex-col gap-6">
-      <div class="flex flex-wrap items-end justify-between gap-4">
-        <h3 class="font-display text-title font-medium text-ink">{t.project.flows}</h3>
+    <div class="flows">
+      <div class="flows-head">
+        <h3>{t.project.flows}</h3>
         <div class="flex items-center gap-2" hidden data-arch-steps>
-          <button type="button" class="cs-step" data-step="-1" aria-label={t.project.previousStep}>
+          <button type="button" class="step" data-step="-1" aria-label={t.project.previousStep}>
             <Icon name="arrow-right" size={16} class="rotate-180" />
           </button>
-          <span class="min-w-16 text-center font-mono text-eyebrow text-muted" data-step-count>
-            {`00 / ${two(architecture.flows.length - 1)}`}
+          <span class="min-w-16 text-center text-small tabular-nums text-muted" data-step-count>
+            {`0 / ${String(architecture.flows.length)}`}
           </span>
-          <button type="button" class="cs-step" data-step="1" aria-label={t.project.nextStep}>
+          <button type="button" class="step" data-step="1" aria-label={t.project.nextStep}>
             <Icon name="arrow-right" size={16} />
           </button>
         </div>
       </div>
-      <ol class="grid gap-3 md:grid-cols-2">
+      <ol>
         {architecture.flows.map((flow, index) => (
-          <li class="cs-flow" data-flow={index} data-from={flow.from} data-to={flow.to}>
-            <span class="font-mono text-eyebrow text-subtle" aria-hidden="true">
-              {two(index)}
+          <li class="flow" data-flow={index} data-from={flow.from} data-to={flow.to}>
+            <span class="flow-ends">
+              {labels.get(flow.from)}
+              <Icon name="arrow-right" size={14} />
+              <span class="sr-only">{t.project.flowTo}</span>
+              {labels.get(flow.to)}
             </span>
-            <span class="flex flex-col gap-1">
-              <span class="flex flex-wrap items-center gap-x-2 text-small font-medium text-ink">
-                {labels.get(flow.from)}
-                <Icon name="arrow-right" size={14} class="text-accent-ink" />
-                <span class="sr-only">{t.project.flowTo}</span>
-                {labels.get(flow.to)}
-              </span>
-              <span class="text-small text-muted">{flow.label}</span>
-            </span>
+            <span class="flow-what">{flow.label}</span>
           </li>
         ))}
       </ol>

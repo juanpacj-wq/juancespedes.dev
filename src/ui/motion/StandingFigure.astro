@@ -1,0 +1,19 @@
+---
+/**
+ * A figure standing in still water: it rises to its line once, as it comes into view, and leaves a
+ * faint reflection under it. Nothing is ever behind the figure, so it always reads at a glance
+ * (water.css). The page needs one `StillWater`, the ripples every reflection shares.
+ */
+interface Props {
+  value: string;
+}
+
+const { value } = Astro.props;
+---
+
+<p class="standing">
+  <span class="standing-air">
+    <span>{value}</span>
+  </span>
+  <span class="standing-water" data-figure={value} aria-hidden="true"></span>
+</p>

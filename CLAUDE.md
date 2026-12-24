@@ -61,9 +61,10 @@ and PR #39 needed six and four CI rounds (docs/runbooks/deploy-friction.md). To 
     when fonts arrive (CLS). Text in Overused Grotesk falls back to `Overused Fallback` (Arial with
     its metrics) and mono text to `Fragment Mono Fallback` (Courier New), so nothing moves when the
     fonts arrive.
-  - The fonts of the largest paints preload with the HTML: Overused Grotesk (headings, every page)
-    and Fragment Mono (the hero's backdrop); other fonts are not preloaded, they compete with the
-    render-blocking CSS.
+  - The font of the largest paints preloads with the HTML: Overused Grotesk. Other fonts are not
+    preloaded, they compete with the render-blocking CSS.
+  - The water (`src/ui/pool`) starts after the `load` event and only where a graphics card draws it
+    (`canDrawWater`); in software it would hold the main thread for seconds.
   - Deferring styles changes the states a page goes through: no transition may run when they
     arrive (`data-chapters-ready`), and run the axe tests for the affected pages before pushing.
 - If CI still fails, download every report (`gh run download <run> -p 'lighthouse-reports-*'`),

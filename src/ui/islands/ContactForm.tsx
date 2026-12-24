@@ -177,7 +177,7 @@ export default function ContactForm({
   };
 
   const inputClass =
-    'mt-2 block w-full rounded-control border bg-surface px-4 py-3 text-ink placeholder:text-subtle transition-colors duration-150 focus:border-accent-ink focus:outline-none aria-invalid:border-accent-ink';
+    'mt-1 block w-full border-b bg-transparent py-3 text-lead text-ink placeholder:text-subtle transition-colors duration-150 focus:border-ink focus:outline-none aria-invalid:border-accent-ink';
   const describedBy = (field: ContactField, hint?: string) =>
     [fieldError(field) ? `${id}-${field}-error` : null, hint ?? null].filter(Boolean).join(' ') ||
     undefined;
@@ -251,7 +251,7 @@ export default function ContactForm({
         <textarea
           id={`${id}-message`}
           name="message"
-          rows={6}
+          rows={3}
           required
           maxLength={5000}
           aria-invalid={fieldError('message') ? true : undefined}
@@ -294,7 +294,7 @@ export default function ContactForm({
         <button
           type="submit"
           disabled={status.kind === 'submitting'}
-          className="inline-flex min-h-12 items-center justify-center rounded-chip bg-accent px-6 font-medium text-on-accent shadow-bevel transition-[filter,scale] duration-500 ease-out hover:brightness-110 disabled:opacity-60 motion-safe:hover:scale-103 motion-safe:active:scale-97"
+          className="water-button disabled:opacity-60"
         >
           {status.kind === 'submitting' ? text.sending : text.submit}
         </button>

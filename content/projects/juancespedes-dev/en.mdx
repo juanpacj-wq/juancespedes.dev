@@ -22,12 +22,12 @@ metrics:
   - value: '0.95'
     label: minimum Lighthouse performance score per page, measured in CI and required to merge
     source: lighthouserc.json and the repository's CI workflow, October 2026
-  - value: '24'
+  - value: '35'
     label: architecture decisions written as ADRs, each with its context and consequences
-    source: The repository's docs/adr folder, October 2026
-  - value: '80 kB'
+    source: The repository's docs/adr folder, December 2026
+  - value: '97 kB'
     label: cap on compressed client JavaScript, checked on every build
-    source: The repository's scripts/check-bundle.mjs, October 2026
+    source: The repository's scripts/check-bundle.mjs, December 2026
 featured: true
 order: 5
 status: published
@@ -48,7 +48,7 @@ problem: A developer portfolio is usually a template with screenshots, and it do
 responsibilities:
   - Designed the visual identity and the design system on tokens, with contrast checked by tests.
   - Defined the layered architecture and the rules that enforce it on every pull request.
-  - Built the pages, the case studies with diagrams drawn from data, the command palette and the chat.
+  - Built the pages, the water of the first screen and the gallery, the diagrams drawn from data, the command palette and the chat.
   - Set up delivery on Cloudflare Workers, CI with its budgets and operations with monitoring and runbooks.
 constraints:
   - A mostly static site does not justify servers or databases that need upkeep.
@@ -75,6 +75,11 @@ decisions:
     alternatives:
       - Measuring uncompressed HTML on the preview server
       - Checking performance by hand before each release
+  - title: The water is a 13 kB engine written for it
+    rationale: The first screen and the gallery are drawn with WebGL2, without libraries and only after the page has finished loading. Without a graphics card, without JavaScript or with reduced motion, the same content reads as pictures, text and links.
+    alternatives:
+      - three.js, more than ten times that weight
+      - A background video, which cannot answer the pointer or show the projects
 architecture:
   summary: The MDX and YAML content is validated and turned into static pages by Astro. Cloudflare Workers serves those pages with security headers and handles the few dynamic routes, such as the contact form and the chat, while GitHub Actions checks and deploys every change.
   layers:

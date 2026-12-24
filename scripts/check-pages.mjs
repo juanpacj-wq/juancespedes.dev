@@ -7,13 +7,13 @@ import { join } from 'node:path';
 
 import { pageProblems } from './lib/page-budget.mjs';
 
-// Compressed HTML per page, in kB: what each page weighed on 2026-10-15 plus about 10 %.
+// Compressed HTML per page, in kB: what each page weighed on 2026-12-23 plus about 10 %.
 /** @type {Record<string, number>} */
 const HTML_BUDGET_KB = {
-  '/': 31,
-  '/en': 31,
-  '/proyectos/plant-telemetry': 25,
-  '/en/projects/plant-telemetry': 25,
+  '/': 19,
+  '/en': 19,
+  '/proyectos/plant-telemetry': 15,
+  '/en/projects/plant-telemetry': 15,
   '/design-system': 10,
   '/privacidad': 8,
 };

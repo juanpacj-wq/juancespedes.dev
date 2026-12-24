@@ -6,13 +6,13 @@ import type { Locale } from '../../domain/shared/locale';
  * Project images by convention, not by content field: a file dropped in
  * src/assets/projects/<slug>/ is picked up by name (see the README in that folder).
  *
- * - card.*      the screenshot on the home page card; without it the card draws a placeholder.
- * - cover.*     the wide image under the title of the project page.
+ * - cover.*     the screen of the project, in the gallery and at the top of its page.
+ * - card.*      used in its place when there is no cover.
  * - gallery-N.* more images on the project page, in N order.
  * - mobile-N.*  the same product on phones and tablets, shown together to prove it is responsive.
  *
  * A `.stock` before the extension (cover.stock.webp) marks a stand-in photo. Project pages skip
- * stand-ins and draw the app window instead (ADR 0021); a real file with the same name wins.
+ * stand-ins (ADR 0021); a real file with the same name wins.
  *
  * - captions.json says what each image shows, in both languages: { "gallery-1": { "es", "en" } },
  *   plus an optional "frame" (browser, phone, tablet or none). The caption is also the image's

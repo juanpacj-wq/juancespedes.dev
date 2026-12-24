@@ -1,0 +1,25 @@
+---
+/**
+ * The edge of a section as the surface of its water (waterline.ts). It belongs to the section
+ * below: it takes that section's colour and stands on its top edge.
+ */
+---
+
+<svg
+  class="waterline"
+  data-waterline
+  viewBox="0 0 1000 100"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <path
+    data-water-body
+    d="M0 58C120 44 210 70 340 62C480 52 560 48 690 60C820 72 900 50 1000 58V101H0Z"
+  ></path>
+  <path
+    data-water-crest
+    d="M0 58C120 44 210 70 340 62C480 52 560 48 690 60C820 72 900 50 1000 58"
+    vector-effect="non-scaling-stroke"
+  ></path>
+</svg>

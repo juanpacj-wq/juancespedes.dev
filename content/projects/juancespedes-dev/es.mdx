@@ -22,12 +22,12 @@ metrics:
   - value: '0.95'
     label: puntaje mínimo de rendimiento en Lighthouse por página, medido en CI y obligatorio para hacer merge
     source: lighthouserc.json y flujo de CI del repositorio, octubre de 2026
-  - value: '24'
+  - value: '35'
     label: decisiones de arquitectura escritas como ADR, cada una con su contexto y sus consecuencias
-    source: Carpeta docs/adr del repositorio, octubre de 2026
-  - value: '80 kB'
+    source: Carpeta docs/adr del repositorio, diciembre de 2026
+  - value: '97 kB'
     label: tope de JavaScript del cliente comprimido, revisado en cada build
-    source: scripts/check-bundle.mjs del repositorio, octubre de 2026
+    source: scripts/check-bundle.mjs del repositorio, diciembre de 2026
 featured: true
 order: 5
 status: published
@@ -48,7 +48,7 @@ problem: Un portafolio de desarrollador suele ser una plantilla con capturas, y 
 responsibilities:
   - Diseñé la identidad visual y el sistema de diseño sobre tokens, con contraste comprobado por pruebas.
   - Definí la arquitectura por capas y las reglas que la hacen cumplir en cada pull request.
-  - Construí las páginas, los casos de estudio con diagramas desde datos, la paleta de comandos y el chat.
+  - Construí las páginas, el agua de la portada y la galería, los diagramas desde datos, la paleta de comandos y el chat.
   - Monté la entrega en Cloudflare Workers, el CI con sus presupuestos y la operación con monitoreo y runbooks.
 constraints:
   - Un sitio casi estático no justifica servidores ni bases de datos que haya que mantener.
@@ -75,6 +75,11 @@ decisions:
     alternatives:
       - Medir el HTML sin comprimir en el servidor de vista previa
       - Revisar el rendimiento a mano antes de cada lanzamiento
+  - title: El agua es un motor propio de 13 kB
+    rationale: La portada y la galería se dibujan con WebGL2 sin librerías y solo después de que la página terminó de cargar. Sin tarjeta gráfica, sin JavaScript o con movimiento reducido, el mismo contenido se lee como imágenes, texto y enlaces.
+    alternatives:
+      - three.js, que pesa más de diez veces eso
+      - Un video de fondo, que no responde al puntero ni puede mostrar los proyectos
 architecture:
   summary: El contenido en MDX y YAML se valida y se convierte en páginas estáticas con Astro. Cloudflare Workers sirve esas páginas con encabezados de seguridad y atiende las pocas rutas dinámicas, como el formulario de contacto y el chat, mientras GitHub Actions verifica y despliega cada cambio.
   layers:

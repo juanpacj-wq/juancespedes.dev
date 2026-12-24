@@ -1,0 +1,509 @@
+/* The sections of the home page below the first screen and the gallery (gallery.css). */
+
+/* ---------- The statement ---------- */
+
+.statement {
+  padding: 18vh var(--gutter) 30vh;
+}
+
+/*
+ * After the dive the water is already here: the sentence comes up through the end of the first
+ * screen, whose light settles into the colour of the shallows by the time that screen is over.
+ */
+.hero[data-wet] ~ .statement {
+  --overlap: 38svh;
+  margin-top: calc(var(--overlap) * -1);
+  padding-top: 0;
+  background: linear-gradient(transparent, var(--color-canvas) var(--overlap));
+}
+
+.hero[data-wet] ~ .statement .waterline {
+  display: none;
+}
+
+.statement-text {
+  max-width: 21ch;
+  font-size: clamp(2.5rem, 0.75rem + 6.4vw, 8.25rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  view-timeline: --ink block;
+}
+
+/* ---------- Results, standing in the water ---------- */
+
+.results {
+  padding: 12vh var(--gutter) 18vh;
+}
+
+.results-rows {
+  margin-top: 9vh;
+}
+
+.results-row {
+  --figure: clamp(4.75rem, 1rem + 13.2vw, 17rem);
+
+  position: relative;
+  padding-bottom: 4.5rem;
+}
+
+.results-row .standing {
+  font-size: var(--figure);
+}
+
+.results-text {
+  max-width: 26rem;
+  margin-top: calc(var(--figure) * 0.4);
+}
+
+.results-text h3 {
+  font-size: var(--text-title);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.results-text a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.results-text p {
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.results-text a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 700ms var(--ease-water);
+}
+
+.results-row:hover .results-text a {
+  background-size: 100% 1px;
+}
+
+@media (min-width: 60rem) {
+  /* One line of water for both: the figure stands on it and the sentence floats just above. */
+  .results-row {
+    /* The longest figure ("0 llamadas", over four ems) stays clear of the sentence. */
+    --figure: min(1rem + 13.2vw, (100vw - var(--gutter) * 2 - 27rem) / 4.5, 17rem);
+
+    display: grid;
+    align-items: end;
+    grid-template-columns: minmax(0, 1fr) 24rem;
+    padding-block: 2.5rem calc(var(--figure) * 0.5);
+  }
+
+  .results-text {
+    max-width: none;
+    margin-top: 0;
+    padding-bottom: 1.125rem;
+    border-bottom: 1px solid var(--color-line-strong);
+  }
+}
+
+/* ---------- The stack, in layers ---------- */
+
+.strata {
+  padding-top: 6vh;
+}
+
+.strata-title {
+  padding: 0 var(--gutter) 24vh;
+}
+
+.strata-layer {
+  display: grid;
+  gap: 2rem;
+  padding: 5.5vh var(--gutter) 17vh;
+}
+
+.strata-layer h3 {
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.strata-layer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35em 0.9em;
+  font-size: clamp(1.625rem, 0.9rem + 2.7vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+
+.strata-layer li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28em;
+}
+
+.strata-layer li :is(svg, img) {
+  width: 0.62em;
+  height: 0.62em;
+  flex: none;
+  fill: currentColor;
+}
+
+.strata-layer li img {
+  filter: grayscale(1);
+  object-fit: contain;
+}
+
+@media (min-width: 60rem) {
+  .strata-layer {
+    grid-template-columns: 1fr 3fr;
+  }
+}
+
+/* ---------- Services, as a price list ---------- */
+
+.services {
+  padding: 8vh var(--gutter) 30vh;
+}
+
+.services-list {
+  margin-top: 8vh;
+}
+
+.services-row {
+  position: relative;
+  display: grid;
+  gap: 1.75rem 3rem;
+  padding-block: 2rem 3.5rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.services-row h3 {
+  max-width: 11ch;
+  font-size: clamp(2rem, 1.1rem + 2.9vw, 4.25rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+.services-what {
+  max-width: 27rem;
+  color: var(--color-muted);
+}
+
+.services-what ul {
+  margin-top: 1.5rem;
+  color: var(--color-ink);
+}
+
+.services-what li {
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--color-line);
+}
+
+.services-price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.services-amount {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  color: var(--color-accent-ink);
+  font-size: var(--text-quote);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+.services-amount span {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.services-price .line-link {
+  margin-top: 1.25rem;
+  padding-block: 0.25rem;
+}
+
+.services-note {
+  max-width: 52rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line-strong);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.services-how {
+  margin-top: 16vh;
+  font-size: var(--text-heading);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.services-steps {
+  display: grid;
+  gap: 2.5rem var(--gutter);
+  margin-top: 3rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+
+.services-steps h4 {
+  margin-bottom: 0.5rem;
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.services-steps p {
+  max-width: 19rem;
+  color: var(--color-muted);
+}
+
+@media (min-width: 60rem) {
+  .services-row {
+    grid-template-columns: 5fr 4fr 3fr;
+  }
+
+  .services-price {
+    align-items: flex-end;
+    text-align: right;
+  }
+}
+
+/* ---------- On the bank ---------- */
+
+.about {
+  padding: 14vh var(--gutter) 10vh;
+}
+
+.about-lead {
+  display: grid;
+  gap: 3rem;
+  margin-bottom: 16vh;
+}
+
+.about-lead > p {
+  max-width: 24ch;
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.5rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+.about-portrait {
+  max-width: 17rem;
+}
+
+.about-group {
+  margin-bottom: 7vh;
+}
+
+.about-group h3 {
+  padding-bottom: 1rem;
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.about-group li {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.about-when,
+.about-where {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.about-where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+.about-note {
+  max-width: 38rem;
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+}
+
+@media (min-width: 60rem) {
+  .about-lead {
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+
+  .about-lead > p {
+    justify-self: end;
+  }
+
+  .about-group {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .about-group li {
+    align-items: baseline;
+    grid-template-columns: 8rem 1fr 15rem;
+  }
+
+  .about-where {
+    justify-content: space-between;
+  }
+}
+
+/* ---------- Contact, and the flower ---------- */
+
+.contact {
+  padding: 10vh var(--gutter) 0;
+}
+
+.contact-front {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 6rem;
+}
+
+.contact-ways {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1.75rem;
+  margin-block: 2.5rem 4rem;
+}
+
+.contact-ways p {
+  color: var(--color-muted);
+}
+
+.contact form {
+  max-width: 38rem;
+}
+
+.water-button {
+  position: relative;
+  display: inline-flex;
+  min-height: 3.25rem;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.75rem;
+  font-weight: 500;
+  overflow: hidden;
+  background-color: var(--color-ink);
+  color: var(--color-canvas);
+  isolation: isolate;
+}
+
+.water-button::before {
+  position: absolute;
+  inset: -40% -10% auto;
+  z-index: -1;
+  height: 200%;
+  background-color: var(--color-accent);
+  border-radius: 46% 54% 0 0 / 14% 10% 0 0;
+  content: '';
+  translate: 0 78%;
+  transition: translate 800ms var(--ease-water);
+}
+
+.water-button:hover,
+.water-button:focus-visible {
+  color: var(--color-on-accent);
+}
+
+.water-button:hover::before,
+.water-button:focus-visible::before {
+  translate: 0 0;
+}
+
+/* The plate is 1302 wide; the flowers stand 1500 over the line and the roots hang 301 under it. */
+.narcissi {
+  --plate: min(92svh, 58vw);
+
+  position: relative;
+  width: calc(var(--plate) * 0.8685);
+  margin-inline: auto;
+}
+
+/* In front of the footer's water line, so the stems go into the water. */
+.narcissi--up {
+  z-index: 3;
+  height: var(--plate);
+  pointer-events: none;
+}
+
+.narcissi--down {
+  height: calc(var(--plate) * 0.2);
+}
+
+.narcissi img {
+  position: absolute;
+  height: auto;
+  max-width: none;
+}
+
+.narcissi--up img {
+  bottom: 0;
+}
+
+.narcissi--down img {
+  top: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .narcissi img {
+    transform-origin: 50% 100%;
+    transition:
+      clip-path 3.2s cubic-bezier(0.3, 0.1, 0.2, 1) calc(var(--i) * 420ms),
+      transform 4.2s var(--ease-water) calc(var(--i) * 420ms);
+  }
+
+  .narcissi--up:not([data-grown]) img {
+    clip-path: inset(100% -10% 0 -10%);
+    transform: scaleY(0.72) rotate(2deg);
+  }
+
+  .narcissi--up[data-grown] img {
+    clip-path: inset(-5% -10% 0 -10%);
+  }
+}
+
+.site-footer .narcissi {
+  position: absolute;
+  top: 0;
+  right: var(--gutter);
+}
+
+@media (min-width: 60rem) {
+  .contact {
+    min-height: calc(min(92svh, 58vw) + 12rem);
+  }
+
+  .contact .narcissi {
+    position: absolute;
+    right: var(--gutter);
+    bottom: 0;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .narcissi {
+    --plate: min(92svh, 112vw);
+  }
+
+  .contact .narcissi {
+    margin-inline: 0 auto;
+    left: calc(100% - var(--plate) * 0.8685);
+  }
+}

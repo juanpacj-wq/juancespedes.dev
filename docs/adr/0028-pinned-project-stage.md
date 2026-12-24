@@ -1,6 +1,6 @@
 # 0028. Featured projects on a pinned stage
 
-- Status: accepted
+- Status: superseded by [0035](0035-still-water.md)
 - Date: 2026-10-15
 - Amends: [0021](0021-case-study-redesign.md) (the home page's feature cards)
 

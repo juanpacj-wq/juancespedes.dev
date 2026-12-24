@@ -4,7 +4,6 @@
  * English version: src/pages/en/privacy.astro. Both must say the same thing.
  */
 import BaseLayout from '../ui/layouts/BaseLayout.astro';
-import Container from '../ui/primitives/Container.astro';
 import { homeSectionPath } from '../ui/i18n/routes';
 import TextLink from '../ui/primitives/TextLink.astro';
 import { SITE } from '../ui/site';
@@ -19,14 +18,12 @@ const UPDATED = '12 de octubre de 2026';
   locale="es"
   route={{ page: 'privacy' }}
 >
-  <Container class="max-w-3xl py-16 sm:py-24">
-    <article class="flex flex-col gap-6 text-muted [&_h2]:mt-6 [&_h2]:text-title [&_h2]:font-medium [&_h2]:text-ink">
-      <header class="flex flex-col gap-3">
-        <p class="font-mono text-eyebrow tracking-widest text-accent-ink uppercase">Privacidad</p>
-        <h1 class="text-heading font-semibold text-ink">Aviso de privacidad</h1>
-        <p class="font-mono text-small text-subtle">Última actualización: {UPDATED}</p>
-      </header>
-
+  <article class="page depth" data-depth="bank">
+    <header>
+      <h1 class="page-title">Aviso de privacidad</h1>
+      <p class="page-date">Última actualización: {UPDATED}</p>
+    </header>
+    <div class="page-text">
       <h2>Responsable</h2>
       <p>
         Juan Pablo Céspedes, ingeniero de sistemas, Barranquilla, Colombia. Correo:{' '}
@@ -80,6 +77,6 @@ const UPDATED = '12 de octubre de 2026';
           Volver al formulario de contacto
         </TextLink>
       </p>
-    </article>
-  </Container>
+    </div>
+  </article>
 </BaseLayout>

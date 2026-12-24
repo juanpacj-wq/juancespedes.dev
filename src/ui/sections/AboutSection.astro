@@ -1,112 +1,103 @@
 ---
-import type { Education, Experience } from '../../domain/profile/profile';
+import type { Credential, Education, Experience } from '../../domain/profile/profile';
+import type { Locale } from '../../domain/shared/locale';
 import type { Dictionary } from '../i18n/dictionary';
-import { formatYears } from '../i18n/format';
+import { formatYearMonth, formatYears } from '../i18n/format';
 import Portrait from '../primitives/Portrait.astro';
 import { portraitPhoto } from '../primitives/portrait-photo';
-import Section from '../primitives/Section.astro';
+import TextLink from '../primitives/TextLink.astro';
+import Waterline from '../motion/Waterline.astro';
 
 /**
- * The person behind the work, told the way photo-less portfolios tell it (Brittany Chiang, Rauno
- * Freiberg): a statement on the left and a hairline timeline on the right, in the same rows as
- * the results and the certifications. No placeholder stands in for the face. Once
- * src/assets/photos/portrait.* exists, the photo takes a column of its own.
+ * The person behind the work, on the bank: how they work, where they have worked and what they
+ * have studied, as three lists in the same rows. No placeholder stands in for the face; once
+ * src/assets/photos/portrait.* exists, the photo takes a place of its own.
  */
 interface Props {
   t: Dictionary;
+  locale: Locale;
   experience: readonly Experience[];
   education: readonly Education[];
+  credentials: readonly Credential[];
 }
 
-const { t, experience, education } = Astro.props;
-const [lead, ...rest] = t.about.paragraphs;
+const { t, locale, experience, education, credentials } = Astro.props;
+const sorted = [...credentials].sort((a, b) => b.issued.localeCompare(a.issued));
 
 const groups = [
   {
+    id: 'experience',
     title: t.about.experience,
     rows: experience.map((job) => ({
-      years: formatYears(job.period, t),
+      when: formatYears(job.period, t),
       title: job.role,
       place: job.organization,
       note: job.summary,
+      url: null,
     })),
   },
   {
+    id: 'education',
     title: t.about.education,
     rows: education.map((study) => ({
-      years: formatYears(study.period, t),
+      when: formatYears(study.period, t),
       title: study.degree,
       place: study.institution,
       note: null,
+      url: null,
+    })),
+  },
+  {
+    id: 'credentials',
+    title: t.credentials.title,
+    rows: sorted.map((credential) => ({
+      when: formatYearMonth(locale, credential.issued),
+      title: credential.name,
+      place: credential.issuer,
+      note: null,
+      url: credential.url,
     })),
   },
 ].filter((group) => group.rows.length > 0);
 ---
 
-<Section id="about" title={t.about.title}>
-  <div class="grid gap-12 lg:grid-cols-12 lg:gap-10">
-    <div class="reveal flex flex-col gap-6 lg:col-span-7">
-      {portraitPhoto && (
-        <div class="max-w-56">
-          <Portrait alt={t.profile.portraitAlt} initials="JC" />
-        </div>
-      )}
-      {lead && <p class="font-display text-quote font-medium text-balance text-ink">{lead}</p>}
-      {rest.map((paragraph) => (
-        <p class="max-w-2xl text-lead text-pretty text-muted">{paragraph}</p>
-      ))}
-      <p class="flex items-center gap-2 font-mono text-eyebrow tracking-widest text-subtle uppercase">
-        <span class="relative flex size-2" aria-hidden="true">
-          <span class="absolute inline-flex size-full animate-ping rounded-full bg-success opacity-60"></span>
-          <span class="relative inline-flex size-2 rounded-full bg-success"></span>
-        </span>
-        {t.about.basedIn}
-        <time class="text-muted tabular-nums" data-clock-time>
-          --:--
-        </time>
-      </p>
-    </div>
-
-    <div class="reveal flex flex-col gap-10 lg:col-span-5">
-      {groups.map((group) => (
-        <section aria-label={group.title}>
-          <h3 class="font-mono text-eyebrow tracking-widest text-subtle uppercase">
-            {group.title}
-          </h3>
-          <ol class="mt-4 border-t border-line">
-            {group.rows.map((row) => (
-              <li class="grid gap-1 border-b border-line py-4 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-6">
-                <span class="font-mono text-small text-subtle tabular-nums">{row.years}</span>
-                <div class="flex flex-col gap-1">
-                  <p class="font-medium text-ink">
-                    {row.title}
-                    <span class="text-muted"> · {row.place}</span>
-                  </p>
-                  {row.note && <p class="text-small text-pretty text-muted">{row.note}</p>}
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
-    </div>
+<section id="about" class="about depth" data-depth="bank" aria-labelledby="about-title">
+  <Waterline />
+  <div class="about-lead">
+    <h2 id="about-title" class="giant" data-surface>
+      {t.about.title}
+    </h2>
+    {portraitPhoto && (
+      <div class="about-portrait">
+        <Portrait alt={t.profile.portraitAlt} initials="JC" />
+      </div>
+    )}
+    {t.about.paragraphs.map((paragraph) => (
+      <p>{paragraph}</p>
+    ))}
   </div>
-</Section>
-
-<script>
-  // Local time in Barranquilla, refreshed every half minute. Without JavaScript it shows dashes.
-  const format = new Intl.DateTimeFormat(document.documentElement.lang || 'es', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: 'America/Bogota',
-  });
-  for (const time of document.querySelectorAll<HTMLTimeElement>('[data-clock-time]')) {
-    const tick = (): void => {
-      const now = new Date();
-      time.dateTime = now.toISOString();
-      time.textContent = format.format(now);
-    };
-    tick();
-    window.setInterval(tick, 30_000);
-  }
-</script>
+  {groups.map((group) => (
+    <section id={group.id} class="about-group" aria-labelledby={`${group.id}-title`}>
+      <h3 id={`${group.id}-title`}>{group.title}</h3>
+      <ol>
+        {group.rows.map((row) => (
+          <li>
+            <span class="about-when">{row.when}</span>
+            <div>
+              <p class="about-what">{row.title}</p>
+              {row.note && <p class="about-note">{row.note}</p>}
+            </div>
+            <span class="about-where">
+              {row.place}
+              {row.url && (
+                <TextLink href={row.url} external externalLabel={t.a11y.external}>
+                  {t.credentials.verify}
+                </TextLink>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  ))}
+</section>

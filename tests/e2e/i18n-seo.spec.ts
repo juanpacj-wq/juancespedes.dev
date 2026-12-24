@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { withoutWater } from '../support/water';
+
 /*
  * The sitemap is the list of public pages. Every page in it must answer in its language, declare
  * itself canonical, list the same alternates as its translation, and carry an Open Graph card and
@@ -14,6 +16,7 @@ test.describe('bilingual site and SEO', () => {
     page,
     request,
   }) => {
+    await withoutWater(page);
     // One test visits every page of the site (about 30): it needs more than the default 30 s.
     test.slow();
     const sitemap = await request.get('/sitemap.xml');
@@ -78,7 +81,7 @@ test.describe('bilingual site and SEO', () => {
     await page.getByRole('link', { name: /Read this page in English/ }).click();
     await expect(page).toHaveURL(/\/en\/projects\/plant-telemetry$/);
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    await expect(page.locator('.case-caption')).toContainText(
       'Real-time power generation telemetry',
     );
     await expect(page.locator('main section[data-chapter] h2').first()).toHaveText('At a glance');
@@ -88,24 +91,22 @@ test.describe('bilingual site and SEO', () => {
   });
 
   test('the English home page is complete and links within English', async ({ page }) => {
-    // Reduced motion keeps the projects as a list, so a project link is clicked where it stands.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await withoutWater(page);
     await page.goto('/en');
     await expect(page.locator('main h2')).toHaveText([
       'Work',
-      'About',
-      'Stack',
       'Results',
+      'Stack',
       'Services',
-      'Certifications',
+      'About',
       "Let's talk",
     ]);
     const esProjects = await page.request
       .get('/')
-      .then(async (r) => (await r.text()).match(/<article[^>]*id="project-/g)?.length);
-    await expect(page.locator('#projects article[id^="project-"]')).toHaveCount(esProjects ?? 0);
+      .then(async (r) => (await r.text()).match(/data-gallery-item/g)?.length);
+    await expect(page.locator('#projects [data-gallery-item]')).toHaveCount(esProjects ?? 0);
 
-    await page.locator('#project-plant-telemetry').getByRole('link').click();
+    await page.locator('[data-slug="plant-telemetry"] a').click();
     await expect(page).toHaveURL(/\/en\/projects\/plant-telemetry$/);
     await page.getByRole('link', { name: 'All projects' }).click();
     await expect(page).toHaveURL(/\/en#projects$/);

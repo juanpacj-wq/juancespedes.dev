@@ -1,12 +1,11 @@
-import { parseLocale } from '../../domain/shared/locale';
-import { formatFigure, parseFigure } from './figure';
+import { followDepth } from '../motion/depth';
 import { portOffset, wireEnds, wirePath, type Box, type Side } from './wires';
 
 /*
- * The motion layer of a case study page (ProjectArticle.astro, ADR 0021). Everything here
- * decorates markup that is already complete: without this script the page shows every figure,
- * every node and every flow as text. Reduced motion keeps the chapter nav and the diagram
- * highlights (they are navigation and reading aids) and drops the counting and the moving data.
+ * The motion layer of a project page (ProjectArticle.astro, ADR 0021). Everything here decorates
+ * markup that is already complete: without this script the page shows every node and every flow as
+ * text. Reduced motion keeps the chapter nav and the diagram highlights (they are navigation and
+ * reading aids) and drops the moving data.
  */
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,7 +14,7 @@ const SVG = 'http://www.w3.org/2000/svg';
 /** The floating chapter nav: shows after the hero, follows the chapter being read. */
 const chapterNav = () => {
   const nav = document.querySelector<HTMLElement>('[data-chapters]');
-  const hero = document.querySelector('[data-cs-hero]');
+  const hero = document.querySelector('[data-case-hero]');
   const chapters = [...document.querySelectorAll<HTMLElement>('[data-chapter]')];
   if (!nav || !hero || chapters.length === 0) return;
 
@@ -27,6 +26,7 @@ const chapterNav = () => {
     ]),
   );
   nav.hidden = false;
+  followDepth(nav, () => innerHeight - 24);
 
   let pastHero = false;
   let beforeEnd = true;
@@ -41,7 +41,7 @@ const chapterNav = () => {
   }).observe(hero);
 
   // Out of the way from the closing call to action to the end of the page.
-  const end = document.querySelector('.cs-cta');
+  const end = document.querySelector('.case-cta');
   if (end) {
     new IntersectionObserver(([entry]) => {
       beforeEnd = entry ? !entry.isIntersecting && entry.boundingClientRect.top > 0 : true;
@@ -82,49 +82,6 @@ const chapterNav = () => {
   for (const chapter of chapters) watch.observe(chapter);
 };
 
-/** Headline figures count up once, the first time they scroll into view. */
-const countFigures = () => {
-  const locale = parseLocale(document.documentElement.lang);
-  if (!locale.ok || calm.matches) return;
-  const watch = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        watch.unobserve(entry.target);
-        const element = entry.target as HTMLElement;
-        const written = element.dataset.count ?? '';
-        const figure = parseFigure(written, locale.value);
-        if (!figure) continue;
-        const duration = 1600;
-        const start = performance.now();
-        const step = (now: number) => {
-          const progress = Math.min((now - start) / duration, 1);
-          // Exponential ease-out: fast at first, settling on the written value.
-          const eased = progress === 1 ? 1 : 1 - 2 ** (-10 * progress);
-          element.textContent =
-            progress === 1 ? written : formatFigure(figure, figure.target * eased, locale.value);
-          if (progress < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      }
-    },
-    { threshold: 0.6 },
-  );
-  for (const element of document.querySelectorAll('[data-count]')) watch.observe(element);
-};
-
-/** A soft light that follows a fine pointer over cards marked `data-glow`. */
-const glow = () => {
-  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-  for (const card of document.querySelectorAll<HTMLElement>('[data-glow]')) {
-    card.addEventListener('pointermove', (event) => {
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--gx', `${String(event.clientX - box.left)}px`);
-      card.style.setProperty('--gy', `${String(event.clientY - box.top)}px`);
-    });
-  }
-};
-
 interface Wire {
   readonly from: string;
   readonly to: string;
@@ -135,7 +92,7 @@ interface Wire {
 
 /** The architecture diagram: wires between nodes, highlights and a step-by-step walk. */
 const diagram = (figure: HTMLElement) => {
-  const stage = figure.querySelector<HTMLElement>('.cs-arch');
+  const stage = figure.querySelector<HTMLElement>('.arch-stage');
   const svg = figure.querySelector<SVGSVGElement>('[data-wires]');
   const flows = [...figure.querySelectorAll<HTMLElement>('[data-flow]')];
   if (!stage || !svg) return;
@@ -196,21 +153,21 @@ const diagram = (figure: HTMLElement) => {
         to: offset(to, wire.ends.to, wire.index, wire.to.height),
       });
       const group = document.createElementNS(SVG, 'g');
-      group.setAttribute('class', 'cs-wire');
+      group.setAttribute('class', 'wire');
       group.style.setProperty('--i', String(wire.index));
       const path = document.createElementNS(SVG, 'path');
       path.setAttribute('d', d);
-      path.setAttribute('class', 'cs-wire-line');
+      path.setAttribute('class', 'wire-line');
       path.setAttribute('pathLength', '1');
       const flow = document.createElementNS(SVG, 'path');
       flow.setAttribute('d', d);
-      flow.setAttribute('class', 'cs-wire-flow');
+      flow.setAttribute('class', 'wire-flow');
       group.append(path, flow);
       if (!calm.matches) {
         // A packet of data travelling along the wire, from the source to the destination.
         const packet = document.createElementNS(SVG, 'circle');
         packet.setAttribute('r', '3');
-        packet.setAttribute('class', 'cs-wire-packet');
+        packet.setAttribute('class', 'wire-packet');
         const motion = document.createElementNS(SVG, 'animateMotion');
         motion.setAttribute('dur', `${String(2.4 + (wire.index % 3) * 0.6)}s`);
         motion.setAttribute('begin', `${String(wire.index * 0.35)}s`);
@@ -266,12 +223,12 @@ const diagram = (figure: HTMLElement) => {
   // Step through the flows with the buttons, or by pointing at one.
   const steps = figure.querySelector<HTMLElement>('[data-arch-steps]');
   const count = figure.querySelector<HTMLElement>('[data-step-count]');
-  const total = String(flows.length).padStart(2, '0');
+  const total = String(flows.length);
   let step = -1;
   const goTo = (index: number) => {
     step = (index + flows.length) % flows.length;
     light({ flow: step });
-    if (count) count.textContent = `${String(step + 1).padStart(2, '0')} / ${total}`;
+    if (count) count.textContent = `${String(step + 1)} / ${total}`;
   };
   if (flows.length > 0) {
     if (steps) steps.hidden = false;
@@ -324,8 +281,8 @@ const diagram = (figure: HTMLElement) => {
  * waits while the reader points at it, focuses it or has scrolled away, and an enlarged view.
  */
 const gallery = (root: HTMLElement) => {
-  const track = root.querySelector<HTMLElement>('[data-gallery-track]');
-  const tabsBox = root.querySelector<HTMLElement>('[data-gallery-tabs]');
+  const track = root.querySelector<HTMLElement>('[data-shots-track]');
+  const tabsBox = root.querySelector<HTMLElement>('[data-shots-tabs]');
   const slides = [...root.querySelectorAll<HTMLElement>('[data-slide]')];
   const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-go]')];
   if (!track || slides.length === 0) return;
@@ -361,7 +318,7 @@ const gallery = (root: HTMLElement) => {
     root.toggleAttribute('data-playing', playing);
     root.toggleAttribute('data-paused', held);
     // Restart the progress bar of the current tab.
-    const bar = tabs[current]?.querySelector<HTMLElement>('.cs-gallery-tab-bar span');
+    const bar = tabs[current]?.querySelector<HTMLElement>('.shots-bar span');
     if (bar) {
       bar.style.animation = 'none';
       bar.getBoundingClientRect(); // restarts the animation
@@ -375,7 +332,7 @@ const gallery = (root: HTMLElement) => {
   };
 
   if (tabsBox) tabsBox.hidden = false;
-  root.style.setProperty('--cs-dwell', `${String(DWELL)}ms`);
+  root.style.setProperty('--dwell', `${String(DWELL)}ms`);
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => {
       show(index);
@@ -471,97 +428,6 @@ const gallery = (root: HTMLElement) => {
 };
 
 /**
- * The technologies band (TechBand.astro): it drifts on its own, can be grabbed and dragged either
- * way, keeps the momentum of a throw and loops without a seam (the track holds two equal halves).
- * Reduced motion stops the drift; dragging still works. Without this script it is a plain
- * scrollable row.
- */
-const band = (root: HTMLElement) => {
-  const track = root.querySelector<HTMLElement>('[data-band-track]');
-  const half = track?.firstElementChild as HTMLElement | null;
-  if (!track || !half) return;
-  root.toggleAttribute('data-live', true);
-
-  const DRIFT = 0.04; // px per ms, leftwards
-  let offset = 0;
-  let velocity = 0;
-  let dragging = false;
-  let lastX = 0;
-  let lastTime = 0;
-  let visible = false;
-  let frame = 0;
-  let previous = 0;
-
-  const width = () => half.getBoundingClientRect().width;
-  // The window is one round wide: a short stack makes a short band (capped at the screen).
-  const fit = () => {
-    root.style.setProperty('--cs-band-width', `${String(Math.ceil(width()))}px`);
-  };
-  new ResizeObserver(fit).observe(half);
-  const place = () => {
-    const w = width();
-    if (w > 0) offset = ((offset % w) + w) % w; // keep it inside one half: seamless loop
-    track.style.transform = `translate3d(${String(-offset)}px, 0, 0)`;
-  };
-
-  const tick = (now: number) => {
-    const dt = Math.min(now - (previous || now), 48);
-    previous = now;
-    if (!dragging) {
-      const target = calm.matches ? 0 : DRIFT;
-      // A throw decays back to the drift speed.
-      velocity += (target - velocity) * Math.min(1, dt / 600);
-      offset += velocity * dt;
-      place();
-    }
-    frame = visible ? requestAnimationFrame(tick) : 0;
-  };
-  const run = () => {
-    if (!frame && visible) {
-      previous = 0;
-      frame = requestAnimationFrame(tick);
-    }
-  };
-
-  new IntersectionObserver(([entry]) => {
-    visible = Boolean(entry?.isIntersecting);
-    run();
-  }).observe(root);
-
-  root.addEventListener('pointerdown', (event) => {
-    dragging = true;
-    lastX = event.clientX;
-    lastTime = event.timeStamp;
-    velocity = 0;
-    root.setPointerCapture(event.pointerId);
-    root.toggleAttribute('data-dragging', true);
-  });
-  root.addEventListener('pointermove', (event) => {
-    if (!dragging) return;
-    const dx = event.clientX - lastX;
-    const dt = Math.max(event.timeStamp - lastTime, 1);
-    offset -= dx;
-    velocity = -dx / dt;
-    lastX = event.clientX;
-    lastTime = event.timeStamp;
-    place();
-  });
-  const release = () => {
-    if (!dragging) return;
-    dragging = false;
-    root.removeAttribute('data-dragging');
-    run();
-  };
-  root.addEventListener('pointerup', release);
-  root.addEventListener('pointercancel', release);
-  // Logos are images: dragging one must move the band, not start a native drag.
-  root.addEventListener('dragstart', (event) => {
-    event.preventDefault();
-  });
-  place();
-};
-
-/**
  * Images below the first screen wait with their address in data attributes (the gallery's
  * screenshots, the next case's screen): a lazy image within the browser's look-ahead distance
  * still downloads with the page. They get it when the chapters start (CLAUDE.md, the budget).
@@ -578,9 +444,6 @@ const fillDeferredImages = () => {
 export const startCaseStudy = () => {
   fillDeferredImages();
   chapterNav();
-  countFigures();
-  glow();
   for (const figure of document.querySelectorAll<HTMLElement>('[data-arch]')) diagram(figure);
-  for (const root of document.querySelectorAll<HTMLElement>('[data-gallery]')) gallery(root);
-  for (const root of document.querySelectorAll<HTMLElement>('[data-band]')) band(root);
+  for (const root of document.querySelectorAll<HTMLElement>('[data-shots]')) gallery(root);
 };

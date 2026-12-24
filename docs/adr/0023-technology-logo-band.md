@@ -1,6 +1,6 @@
 # 0023. Technologies as one draggable band of logos
 
-- Status: accepted
+- Status: superseded by [0035](0035-still-water.md)
 - Date: 2026-10-14
 - Amends: [0021](0021-case-study-redesign.md) (the stack showed twice: tags and a band of words)
 

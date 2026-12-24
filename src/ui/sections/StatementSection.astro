@@ -1,0 +1,25 @@
+---
+import type { Dictionary } from '../i18n/dictionary';
+import Waterline from '../motion/Waterline.astro';
+
+/** What the myth has to do with the work, in one sentence that fills with ink as it is read. */
+interface Props {
+  t: Dictionary;
+}
+
+const { t } = Astro.props;
+const words = t.statement.split(' ');
+---
+
+<section class="statement depth" data-depth="shallow">
+  <Waterline />
+  <p class="statement-text">
+    {words.map((word, index) => (
+      <>
+        <span class="ink-word" style={`--at:${(index / (words.length - 1)).toFixed(3)}`}>
+          {word}
+        </span>{' '}
+      </>
+    ))}
+  </p>
+</section>

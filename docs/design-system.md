@@ -3,83 +3,90 @@
 Live reference: [`/design-system`](https://juancespedes.dev/design-system) (not indexed).
 Decisions: [ADR 0006](adr/0006-tailwind-on-design-tokens.md) and
 [ADR 0009](adr/0009-theming-and-design-tokens.md), with one theme since
-[ADR 0032](adr/0032-dark-only.md).
+[ADR 0032](adr/0032-dark-only.md) and depths since [ADR 0035](adr/0035-still-water.md).
 
 ## Direction
 
-Chiaroscuro ([ADR 0018](adr/0018-chiaroscuro-redesign.md)): a warm near-black ground, cream ink
-and one candle-ochre light. It is the only theme ([ADR 0032](adr/0032-dark-only.md)). Since [ADR 0029](adr/0029-wide-clean-layout.md)
-one grotesk, Overused Grotesk ([ADR 0030](adr/0030-overused-grotesk.md)), sets headings (medium, tight tracking) and text; Fragment Mono ([ADR 0031](adr/0031-fragment-mono.md)) sets data,
-labels and the ASCII painting. The page frame is 120rem wide with 16 to 64 px gutters, so wide
-screens are used edge to edge. Section headers are one line: a hairline, a short title and, only
-when needed, a brief note on the right. Each fact appears once per page; the project page holds the
-detail. Surfaces are bevelled rather than bordered; the `Frame` primitive nests a stage inside a
-frame with concentric corners. Buttons are pills. Motion is quiet and switches off with
-`prefers-reduced-motion`.
+Still water ([ADR 0035](adr/0035-still-water.md)): the site is one pool seen from different depths.
+Narcissus stayed on the surface; the work is what lies under it. The night above the water is the
+dark ground of Caravaggio's painting with cream ink and one candle-ochre accent; the shallows are
+light through water; the bank is the paper of a seventeenth-century flower plate; the layers between
+them go from the light to the bottom.
+
+One grotesk, Overused Grotesk ([ADR 0030](adr/0030-overused-grotesk.md)), sets everything; Fragment
+Mono ([ADR 0031](adr/0031-fragment-mono.md)) is for code, the logo and shortcuts. Content reaches the
+edges. Each fact appears once per page. No cards, eyebrow labels or decorative figures: hierarchy
+comes from size, depth and room.
+
+## Depths
+
+A section says how deep it is and every token below it follows:
+
+```html
+<section class="depth" data-depth="shallow">...</section>
+```
+
+| Depth      | Where                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------- |
+| `night`    | First screens, the gallery, services, the solution and the architecture (`:root` too) |
+| `shallow`  | The statement, the results, a case in brief                                           |
+| `1` to `6` | The layers of the stack and of the decisions of a case; `5` is the footer             |
+| `bank`     | About, contact, notes, legal pages: everything meant for long reading                 |
+
+`Waterline` (`src/ui/motion`) is the edge between two depths: a wave that stirs as it crosses the
+screen. It is the first child of the section below it.
 
 ## Tokens
 
 All values live in `src/ui/styles/global.css`.
 
-| Group   | Tokens (Tailwind utilities)                                                                                                                      |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Surface | `canvas`, `surface`, `surface-raised`, `frame`, `line`, `line-strong`                                                                            |
-| Text    | `ink` (primary), `muted` (secondary), `subtle` (tertiary, still AA)                                                                              |
-| Accent  | `accent` (fills), `accent-ink` (accent text and links), `on-accent` (text on accent fills)                                                       |
-| Status  | `success` (verdigris)                                                                                                                            |
-| Art     | `ascii` (the ink of the hero painting)                                                                                                           |
-| Type    | `font-display`; `text-display`, `text-heading`, `text-quote`, `text-title`, `text-price`, `text-lead`, `text-body`, `text-small`, `text-eyebrow` |
-| Radius  | `rounded-chip`, `rounded-control`, `rounded-card`, `rounded-panel`, `rounded-frame`, `rounded-stage`                                             |
-| Shadow  | `shadow-card`, `shadow-lift`, `shadow-bevel`, `shadow-glow`                                                                                      |
+| Group   | Tokens (Tailwind utilities)                                                                                                                                    |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Surface | `canvas`, `surface`, `surface-raised`, `frame`, `line`, `line-strong`                                                                                          |
+| Text    | `ink` (primary), `muted` (secondary), `subtle` (tertiary, still AA)                                                                                            |
+| Accent  | `accent` (fills), `accent-ink` (accent text, links and focus), `on-accent` (text on accent fills)                                                              |
+| Status  | `success` (verdigris)                                                                                                                                          |
+| Water   | `water-tint`, `shallow`, `deep`, `glint`: what the engine paints with                                                                                          |
+| Type    | `font-display`; `text-giant`, `text-display`, `text-heading`, `text-quote`, `text-title`, `text-price`, `text-lead`, `text-body`, `text-small`, `text-eyebrow` |
+| Motion  | `ease-out`, `ease-in-out`, `ease-water`                                                                                                                        |
 
-Display, heading and quote sizes are fluid (`clamp()`), so headings scale between phone and desktop
-without breakpoints.
+Sizes are fluid (`clamp()`), so type scales between phone and desktop without breakpoints.
 
-## Primitives (`src/ui/primitives`)
+## The water (`src/ui/pool`)
 
-| Component   | Use                                                                                |
-| ----------- | ---------------------------------------------------------------------------------- |
-| `Container` | Page width (120rem) and gutters (16 px on phones, 64 px on wide screens)           |
-| `Section`   | One-line header (hairline, title, optional note), heading level, `aria-labelledby` |
-| `Button`    | Link or button, three variants, 44 px minimum target, external-link announcement   |
-| `TextLink`  | Inline underlined link, external arrow and screen-reader note                      |
-| `Badge`     | Mono label; `status` adds a decorative live dot                                    |
-| `Tag`       | Technology chip, always text                                                       |
-| `Card`      | Bevelled surface; `interactive` brightens and scales slightly on hover             |
-| `Frame`     | Frame with a label row around a stage; `inverted` swaps ink and canvas             |
-| `Stat`      | Headline figure that always prints its source                                      |
-| `Portrait`  | 4:5 photo with AVIF/WebP; until it exists, its `fallback` slot or a monogram       |
+`Pool` is a small WebGL2 engine: a height field for the waves, planes that stand in the water with
+their reflection, and letters the surface carries. Three scenes use it: `hero.ts`, `gallery.ts` and
+`case.ts` (project pages and the 404). Its colours come from the tokens (`palette.ts`).
 
-Art (`src/ui/art`): `AsciiArt` renders the committed ASCII grid of Caravaggio's _Narcissus_
-(`pnpm ascii` regenerates it) with a lamp that follows the pointer and a switch that floods the
-painting's real colours. `NotFoundField` is the 404 backdrop: the display font's "404" as a
-turning solid of points, drawn in the same ink and glyph ramp on a canvas, mirrored under a
-waterline ([ADR 0020](adr/0020-not-found-reflection.md)).
+- A page is complete without it. `canDrawWater()` (`support.ts`) says whether this visit gets it:
+  motion is welcome and a graphics card draws it.
+- It loads after the `load` event and stops when it is off screen (`runWhileSeen`).
+- `framing.ts` holds where a screen stands, for the gallery and the case alike, so opening a project
+  leaves its screen where it was. `case-study-hero.css` repeats those numbers for the still page.
 
-Case studies (`src/ui/project`, styles in `src/ui/styles/case-study.css`): `DetailSection` is a
-numbered chapter whose title stays pinned on wide screens; `ArchitectureDiagram` draws layers,
-nodes and flows as text, and `case-study-motion.ts` adds the wires, highlights and step-through
-walk on top. Motion on these pages is scroll-driven CSS plus that one deferred script, and no
-starting state lowers text contrast ([ADR 0021](adr/0021-case-study-redesign.md)).
+## Gestures
 
-Home page projects: grouped by area of work behind tabs (`ProjectsSection`, `work.ts`, styles in
-`work.css`), one `ProjectStage` per area. The stage pins on wide screens and brings one project in
-over the other as the visitor scrolls, from a single `--p` property; phones and reduced motion
-keep a list ([ADR 0028](adr/0028-pinned-project-stage.md),
-[ADR 0033](adr/0033-work-by-area.md)). The header's Projects item opens the same areas as a menu.
+| Gesture          | Use                                                                                           |
+| ---------------- | --------------------------------------------------------------------------------------------- |
+| `.giant`         | The title of a section, with `data-surface`: its letters rise from their reflection           |
+| `.ink-word`      | A sentence that fills with ink as it is read (the statement, the hook of a case)              |
+| `StandingFigure` | A figure that rises to its line and leaves its reflection; needs one `StillWater` on the page |
+| `.water-button`  | The one action of a section; it fills from below                                              |
+| `.line-link`     | A link whose line redraws                                                                     |
+| `Narcissi`       | The flowers on the bank and their bulbs in the footer (`src/ui/art`)                          |
 
-Impact (`src/ui/impact`): `AchievementCard` is a figure, one sentence and the project it came from,
-under a hairline; the whole item opens the case study, where the story, chart and source live
-([ADR 0025](adr/0025-business-impact-section.md), trimmed by [ADR 0029](adr/0029-wide-clean-layout.md)).
+Primitives (`src/ui/primitives`): `TextLink`, an underlined link with its external arrow and
+screen-reader note, and `Portrait`, the photo of the about section once it exists.
 
-Site chrome (`src/ui/chrome`): `SiteHeader`, `SiteFooter`, `ThemeToggle`, and `ContactRail`, the
-LinkedIn, GitHub and email buttons fixed to the right edge from 80rem, in the 4rem gutter. The
-header moves (`site-header.ts`, styles in `chrome.css`): a pill glides under the pointer between
-menu items, each label's letters roll up (`RollingLabel`), a line drawn in `--ease-in-out` marks
-the home section being read (`aria-current="location"`), the logo's name scrambles through code
-glyphs, and a new theme spreads as a circle from its switch. Reduced motion keeps only the states.
-Page layout:
-`src/ui/layouts/BaseLayout.astro` (meta, theme bootstrap, skip link, header, footer).
+Case studies (`src/ui/project`): `CaseChapter` is a chapter with its depth; `ArchitectureDiagram`
+draws layers, nodes and flows as text and `case-study-motion.ts` adds the wires and the step-by-step
+walk. No starting state lowers text contrast ([ADR 0021](adr/0021-case-study-redesign.md)).
+
+Site chrome (`src/ui/chrome`): the header takes the depth of the section under it, leaves while the
+page is read down and comes back on the way up; on phones its links live in a sheet. Page layout:
+`src/ui/layouts/BaseLayout.astro` (meta, skip link, header, footer).
+
+Motion switches off with `prefers-reduced-motion`; the states stay.
 
 ## Rules
 

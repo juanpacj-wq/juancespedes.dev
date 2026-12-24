@@ -90,7 +90,10 @@ const answer = makeAnswerPortfolioQuestion({
   enabled,
   model,
   corpus: makeAssetPortfolioCorpus((path) =>
-    env.ASSETS.fetch(new URL(path, 'https://assets.local').href),
+    // `pnpm dev` writes no assets: there the page that generates the corpus answers with it.
+    import.meta.env.DEV
+      ? fetch(new URL(path, 'http://localhost:4321'))
+      : env.ASSETS.fetch(new URL(path, 'https://assets.local').href),
   ),
   quota: makeKvChatQuota({
     kv: env.CHAT_QUOTA,
