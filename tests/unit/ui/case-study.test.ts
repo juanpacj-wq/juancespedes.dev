@@ -2,7 +2,6 @@ import { existsSync } from 'node:fs';
 
 import { describe, expect, it } from 'vitest';
 
-import { formatFigure, parseFigure } from '../../../src/ui/project/figure';
 import {
   logoFor,
   luminance,
@@ -12,60 +11,6 @@ import {
   techLogoSprite,
 } from '../../../src/ui/icons/tech-logos';
 import { portOffset, wireEnds, wirePath, type Box } from '../../../src/ui/project/wires';
-
-describe('parseFigure', () => {
-  it('counts the number and keeps the words around it', () => {
-    expect(parseFigure('516', 'es')).toEqual({
-      prefix: '',
-      target: 516,
-      decimals: 0,
-      grouped: false,
-      suffix: '',
-    });
-    expect(parseFigure('38 de 39', 'es')).toMatchObject({ target: 38, suffix: ' de 39' });
-    expect(parseFigure('300 MB a 5 MB', 'es')).toMatchObject({ target: 300, suffix: ' MB a 5 MB' });
-  });
-
-  it('reads thousands and decimals in each language', () => {
-    expect(parseFigure('1.400+', 'es')).toMatchObject({ target: 1400, grouped: true, suffix: '+' });
-    expect(parseFigure('1,400+', 'en')).toMatchObject({ target: 1400, grouped: true, suffix: '+' });
-    expect(parseFigure('1,33 GB', 'es')).toMatchObject({ target: 1.33, decimals: 2 });
-    expect(parseFigure('1.33 GB', 'en')).toMatchObject({ target: 1.33, decimals: 2 });
-  });
-
-  it('skips a leading zero and counts the next number', () => {
-    expect(parseFigure('0 a 151', 'es')).toMatchObject({ prefix: '0 a ', target: 151, suffix: '' });
-  });
-
-  it('returns null when there is nothing to count', () => {
-    expect(parseFigure('Cero', 'es')).toBeNull();
-    expect(parseFigure('0', 'en')).toBeNull();
-    // "1.4" is not a Spanish number: the dot only groups thousands.
-    expect(parseFigure('1.4', 'es')).toBeNull();
-  });
-});
-
-describe('formatFigure', () => {
-  it('ends on the written text', () => {
-    for (const [value, locale] of [
-      ['1.400+', 'es'],
-      ['1,400+', 'en'],
-      ['38 de 39', 'es'],
-      ['0 a 151', 'es'],
-      ['1,33 GB', 'es'],
-      ['12,500 rows', 'en'],
-    ] as const) {
-      const figure = parseFigure(value, locale);
-      expect(figure && formatFigure(figure, figure.target, locale)).toBe(value);
-    }
-  });
-
-  it('groups and rounds the frames like the written number', () => {
-    const figure = parseFigure('1.400+', 'es');
-    expect(figure && formatFigure(figure, 999.6, 'es')).toBe('1.000+');
-    expect(figure && formatFigure(figure, 0, 'es')).toBe('0+');
-  });
-});
 
 describe('wires', () => {
   const box = (x: number, y = 0): Box => ({ x, y, width: 100, height: 40 });

@@ -7,11 +7,11 @@ import BaseLayout from '../../ui/layouts/BaseLayout.astro';
 import AboutSection from '../../ui/sections/AboutSection.astro';
 import CapabilitiesSection from '../../ui/sections/CapabilitiesSection.astro';
 import ContactSection from '../../ui/sections/ContactSection.astro';
-import CredentialsSection from '../../ui/sections/CredentialsSection.astro';
 import HeroSection from '../../ui/sections/HeroSection.astro';
 import ImpactSection from '../../ui/sections/ImpactSection.astro';
 import ProjectsSection from '../../ui/sections/ProjectsSection.astro';
 import ServicesSection from '../../ui/sections/ServicesSection.astro';
+import StatementSection from '../../ui/sections/StatementSection.astro';
 import { workMenu } from '../../ui/project/work-menu';
 import { homeGraph } from '../../ui/seo/structured-data';
 import { SITE } from '../../ui/site';
@@ -60,12 +60,13 @@ const jsonLd = homeGraph({
   route={{ page: 'home' }}
   navItems={navItems}
   jsonLd={jsonLd}
+  bank
 >
-  <HeroSection t={t} locale={locale} />
+  <HeroSection t={t} />
+  <StatementSection t={t} />
   <ProjectsSection t={t} projects={projects} />
-  <AboutSection t={t} experience={profile.experience} education={profile.education} />
-  <CapabilitiesSection t={t} matrix={matrix} />
   <ImpactSection t={t} locale={locale} achievements={achievements} />
+  <CapabilitiesSection t={t} matrix={matrix} />
   <ServicesSection
     t={t}
     locale={locale}
@@ -74,7 +75,13 @@ const jsonLd = homeGraph({
     currency={profile.currency}
     pricing={profile.pricing}
   />
-  <CredentialsSection t={t} locale={locale} credentials={profile.credentials} />
+  <AboutSection
+    t={t}
+    locale={locale}
+    experience={profile.experience}
+    education={profile.education}
+    credentials={profile.credentials}
+  />
   <ContactSection
     t={t}
     locale={locale}

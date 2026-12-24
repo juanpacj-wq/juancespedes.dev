@@ -1,52 +1,15 @@
 /**
- * The site header's one script: its motion (the pill that follows the pointer across the menu,
- * the menu item of the section being read, the rolling labels and the scrambled name on the
- * logo) and the projects menu that opens from its item. Plain DOM, no framework (ADR 0009). The
- * motion is decoration; the header works the same without it.
+ * The site header's one script: its colour (the depth of the section under it), its motion (the
+ * menu item of the section being read, the rolling labels and the scrambled name on the logo),
+ * the projects menu that opens from its item and the sheet that holds the links on phones. Plain
+ * DOM, no framework (ADR 0009). The motion is decoration; the header works the same without it.
  */
+
+import { followDepth } from '../motion/depth';
 
 const GLYPHS = 'abcdefghijklmnopqrstuvwxyz<>/{}[]=+*#';
 
 const reducedMotion = (): boolean => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/** Moves the pill under one item; without a target it fades out where it is. */
-const placePill = (list: HTMLElement, pill: HTMLElement, target: HTMLElement | null): void => {
-  if (!target) {
-    delete list.dataset.pillOn;
-    return;
-  }
-  const first = !('pillOn' in list.dataset);
-  if (first) list.dataset.pillJump = '';
-  pill.style.setProperty('--pill-x', `${String(target.offsetLeft)}px`);
-  pill.style.setProperty('--pill-w', `${String(target.offsetWidth)}px`);
-  list.dataset.pillOn = '';
-  if (!first) return;
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      delete list.dataset.pillJump;
-    });
-  });
-};
-
-const mountPill = (list: HTMLElement): void => {
-  const pill = list.querySelector<HTMLElement>('[data-nav-pill]');
-  if (!pill) return;
-  const links = [...list.querySelectorAll<HTMLElement>('.nav-link')];
-  for (const link of links) {
-    link.addEventListener('pointerenter', () => {
-      placePill(list, pill, link);
-    });
-    link.addEventListener('focus', () => {
-      placePill(list, pill, link);
-    });
-    link.addEventListener('blur', () => {
-      placePill(list, pill, null);
-    });
-  }
-  list.addEventListener('pointerleave', () => {
-    placePill(list, pill, null);
-  });
-};
 
 /**
  * Marks the menu link of the home section that crosses the middle of the screen. Links to other
@@ -168,6 +131,33 @@ const mountMenu = (menu: HTMLElement): void => {
   });
 };
 
+/** Leaves while the page is read down and comes back as soon as it is scrolled up. */
+const mountRetreat = (header: HTMLElement): void => {
+  let last = scrollY;
+  addEventListener(
+    'scroll',
+    () => {
+      const moved = scrollY - last;
+      if (Math.abs(moved) < 6) return;
+      last = scrollY;
+      const open = header.querySelector('.site-nav [aria-expanded="true"]') !== null;
+      header.toggleAttribute('data-away', moved > 0 && scrollY > innerHeight * 0.4 && !open);
+    },
+    { passive: true },
+  );
+};
+
+/** The sheet with the links, for screens too narrow to show them in the line. */
+const mountSheet = (sheet: HTMLDialogElement): void => {
+  document.querySelector('[data-sheet-open]')?.addEventListener('click', () => {
+    sheet.showModal();
+  });
+  sheet.addEventListener('click', (event) => {
+    const target = event.target as Element;
+    if (target.closest('a, [data-sheet-close]')) sheet.close();
+  });
+};
+
 /** The logo's letters shuffle through code glyphs and settle from left to right. */
 const mountScramble = (logo: HTMLElement): void => {
   const text = logo.querySelector<HTMLElement>('[data-scramble-text]');
@@ -222,9 +212,15 @@ const splitLabel = (label: HTMLElement): void => {
 export const mountSiteHeader = (): void => {
   for (const roll of document.querySelectorAll<HTMLElement>('[data-roll]')) splitLabel(roll);
   for (const list of document.querySelectorAll<HTMLElement>('[data-nav]')) {
-    mountPill(list);
     mountSectionSpy(list);
   }
+  const header = document.querySelector<HTMLElement>('[data-site-header]');
+  if (header) {
+    followDepth(header, () => header.offsetHeight / 2);
+    mountRetreat(header);
+  }
+  const sheet = document.querySelector<HTMLDialogElement>('[data-sheet]');
+  if (sheet) mountSheet(sheet);
   for (const menu of document.querySelectorAll<HTMLElement>('[data-nav-menu]')) mountMenu(menu);
   for (const logo of document.querySelectorAll<HTMLElement>('[data-scramble]')) mountScramble(logo);
 };

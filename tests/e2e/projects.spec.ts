@@ -1,7 +1,9 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+
+import { allowSoftwareWater, withoutWater } from '../support/water';
 
 /** Every project folder in content/ must have a page; a new project is covered automatically. */
 const PROJECTS_DIR = join(process.cwd(), 'content', 'projects');
@@ -108,7 +110,7 @@ test.describe('project pages', () => {
         'El reporte se genera desde los datos, con el formato de la plantilla oficial.',
       ),
     ).toBeVisible();
-    await expect(page.locator('#overview .cs-hook')).toContainText('copiando celdas a mano');
+    await expect(page.locator('#problem .case-hook')).toContainText('copiando celdas a mano');
   });
 
   test('the chapter nav appears after the hero and follows the chapter being read', async ({
@@ -118,6 +120,8 @@ test.describe('project pages', () => {
     const nav = page.getByRole('navigation', { name: 'Secciones del caso' });
     await expect(nav.getByRole('link', { name: 'Decisiones' })).toBeHidden();
 
+    // The chapters take their place once their own styles arrive.
+    await expect(page.locator('[data-chapters-ready]')).toHaveCount(1);
     await page.locator('#decisions').scrollIntoViewIfNeeded();
     const decisions = nav.getByRole('link', { name: 'Decisiones' });
     await expect(decisions).toBeVisible();
@@ -135,9 +139,9 @@ test.describe('project pages', () => {
       'wires are drawn only when layers sit side by side',
     );
     await page.goto('/proyectos/operations-logbook');
-    await page.locator('.cs-arch').scrollIntoViewIfNeeded();
+    await page.locator('.arch-stage').scrollIntoViewIfNeeded();
     const flows = page.locator('#architecture [data-flow]');
-    await expect(page.locator('.cs-wire')).toHaveCount(await flows.count());
+    await expect(page.locator('.wire')).toHaveCount(await flows.count());
 
     await page.getByRole('button', { name: 'Paso siguiente' }).click();
     await expect(flows.first()).toHaveAttribute('data-on', '');
@@ -183,7 +187,7 @@ test.describe('project pages', () => {
       page,
     }) => {
       await page.goto('/proyectos/event-platform');
-      const screens = page.locator('.cs-screens');
+      const screens = page.locator('.devices');
       await screens.scrollIntoViewIfNeeded();
       await expect(
         screens.getByRole('heading', { name: 'Se adapta a cada pantalla' }),
@@ -191,7 +195,7 @@ test.describe('project pages', () => {
       await expect(screens).toContainText('responsive');
       const devices = screens.getByRole('list', { name: 'Capturas en teléfono y tableta' });
       await expect(devices.getByRole('listitem')).toHaveCount(4);
-      await expect(devices.locator('.cs-frame--tablet')).toHaveCount(1);
+      await expect(devices.locator('.screen--tablet')).toHaveCount(1);
       for (const image of await devices.locator('img[data-deferred]').all()) {
         await expect(image).not.toHaveAttribute('alt', '');
         // The file has at least twice the pixels of the box it fills: no enlarged, blurred capture.
@@ -214,60 +218,22 @@ test.describe('project pages', () => {
   test.describe('without JavaScript', () => {
     test.use({ javaScriptEnabled: false });
 
-    // Without the script the band is not a scroll region the keyboard cannot reach (WCAG 2.1.1):
-    // every logo shows within the screen and the copy that closes the loop is hidden. Axe cannot
-    // run here (it needs page scripts), so the layout is checked directly.
-    test('the technologies band wraps instead of scrolling', async ({ page }) => {
+    test('a case reads complete: screen, name, chapters and technologies', async ({ page }) => {
       await page.goto('/proyectos/invoice-etl-rescue');
-      const list = page.getByRole('list', { name: 'Tecnologías' });
-      await expect(list.getByRole('img', { name: 'Python' })).toBeVisible();
-      await expect(page.locator('.cs-band-row[aria-hidden]')).toBeHidden();
-
-      const width = page.viewportSize()?.width ?? 0;
-      for (const item of await list.getByRole('listitem').all()) {
-        const box = await item.boundingBox();
-        expect(box, 'every logo is laid out').not.toBeNull();
-        expect((box?.x ?? -1) >= 0 && (box?.x ?? 0) + (box?.width ?? 0) <= width).toBe(true);
-      }
+      await expect(page.locator('.case-screen img')).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('#decisions h3').first()).toBeVisible();
+      const stack = page.getByRole('list', { name: 'Tecnologías' });
+      await expect(stack.getByRole('listitem').filter({ hasText: 'Python' })).toBeVisible();
     });
   });
 
-  test('the technologies band shows logos and can be dragged', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name === 'mobile', 'mouse drag; touch scrolls the row natively');
-    // The drag goes to coordinates read after a scroll: with smooth scrolling they can be stale.
-    // Reduced motion also stops the drift, so only the drag moves the band.
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/proyectos/invoice-etl-rescue');
-    const band = page.locator('[data-band]');
-    await band.scrollIntoViewIfNeeded();
-    const list = page.getByRole('list', { name: 'Tecnologías' });
-    await expect(list.getByRole('img', { name: 'Python' })).toBeVisible();
-    // The motion layer starts after the load event (ProjectArticle.astro); it reveals the chapter
-    // nav in the same task that wires the band, so a drag before that would move nothing.
-    await expect(page.locator('[data-chapters]')).not.toHaveAttribute('hidden');
-
-    const offset = () =>
-      page
-        .locator('[data-band-track]')
-        .evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-    const box = await band.boundingBox();
-    if (!box) throw new Error('band not rendered');
-    const before = await offset();
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-    await page.mouse.down();
-    await page.mouse.move(box.x + box.width / 2 - 300, box.y + box.height / 2, { steps: 6 });
-    // WebKit applies pointer moves a frame later: poll instead of reading once.
-    await expect.poll(offset).toBeLessThan(before - 200);
-    await page.mouse.up();
-  });
-
   test('a project on the home page opens its page', async ({ page }) => {
-    // Reduced motion keeps the home page projects as a list (the stage has its own tests).
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await withoutWater(page);
     await page.goto('/#work-automation');
-    await page.locator('#project-invoice-etl-rescue').getByRole('link').click();
+    await page.locator('[data-slug="invoice-etl-rescue"] a').click();
     await expect(page).toHaveURL(/\/proyectos\/invoice-etl-rescue$/);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    await expect(page.locator('.case-caption')).toContainText(
       'Rescate de un ETL de facturación electrónica que perdía facturas sin reportar error',
     );
   });
@@ -275,9 +241,10 @@ test.describe('project pages', () => {
   test('previous and next links walk the projects in display order', async ({ page }) => {
     await page.goto('/proyectos/event-platform');
     const more = page.getByRole('navigation', { name: 'Más proyectos' });
-    await expect(more.getByRole('link')).toHaveCount(1);
+    // The first project has nothing before it.
+    await expect(more.getByRole('link', { name: /Anterior/ })).toHaveCount(0);
 
-    await more.getByRole('link', { name: /Siguiente/ }).click();
+    await more.getByRole('link', { name: /Portal corporativo/ }).click();
     await expect(page).toHaveURL(/\/proyectos\/corporate-portal$/);
     await page
       .getByRole('navigation', { name: 'Más proyectos' })
@@ -292,14 +259,14 @@ test.describe('project pages', () => {
   }) => {
     test.skip(
       isMobile,
-      'Phones reach the areas from the tabs; the header menu is for wide screens',
+      'Phones reach the areas from the list; the header menu is for wide screens',
     );
     await page.goto('/proyectos/plant-telemetry');
     const toggle = page.getByRole('button', { name: 'Abrir los proyectos por área' });
     await toggle.click();
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     const menu = page.getByRole('region', { name: 'Proyectos por área' });
-    await expect(menu.getByRole('link', { name: /Cuadro de mando de generación/ })).toBeVisible();
+    await expect(menu.getByRole('link', { name: /Cuadro de mando/ })).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
     await expect(toggle).toBeFocused();
@@ -307,10 +274,7 @@ test.describe('project pages', () => {
     await toggle.click();
     await menu.getByRole('link', { name: /Analítica/ }).click();
     await expect(page).toHaveURL(/\/#work-analytics$/);
-    await expect(page.getByRole('tab', { name: /Analítica/ })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    );
+    await expect(page.locator('#work-analytics')).toBeInViewport();
   });
 
   test('the logo leads home from any page, in its language', async ({ page }) => {
@@ -366,34 +330,19 @@ test.describe('not found', () => {
     await expect(page).toHaveURL(/\/$/);
   });
 
-  // The "404" field is decoration: hidden from assistive technology, drawn once its fonts load.
-  const inkedPixels = (page: Page) =>
-    page.locator('canvas.not-found-field').evaluate((canvas: HTMLCanvasElement) => {
-      const pixels = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data;
-      return pixels ? pixels.filter((value, index) => index % 4 === 3 && value > 0).length : 0;
-    });
-
-  test('the 404 draws its field behind the words and keeps it out of the accessibility tree', async ({
+  test('the 404 keeps its picture out of the accessibility tree, with or without water', async ({
     page,
+    browserName,
   }) => {
     await page.goto('/proyectos/no-existe');
-    const field = page.locator('canvas.not-found-field');
-    await expect(field).toHaveAttribute('aria-hidden', 'true');
-    await expect(field).toHaveAttribute('data-ready', '');
-    await expect.poll(() => inkedPixels(page)).toBeGreaterThan(1000);
-  });
-
-  test('with reduced motion the 404 field is drawn once and stays still', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/proyectos/no-existe');
-    await expect(page.locator('canvas.not-found-field')).toHaveAttribute('data-ready', '');
-    await expect.poll(() => inkedPixels(page)).toBeGreaterThan(1000);
-    const snapshot = () =>
-      page
-        .locator('canvas.not-found-field')
-        .evaluate((canvas: HTMLCanvasElement) => canvas.toDataURL());
-    const first = await snapshot();
-    await page.waitForTimeout(500);
-    expect(await snapshot()).toBe(first);
+    await expect(page.locator('.lost .case-screen img')).toHaveAttribute('alt', '');
+    await expect(page.locator('.lost canvas')).toHaveAttribute('aria-hidden', 'true');
+    if (browserName === 'webkit') return;
+    await allowSoftwareWater(page);
+    await page.setViewportSize({ width: 640, height: 420 });
+    await page.reload();
+    await expect(page.locator('[data-case-hero]')).toHaveAttribute('data-live', '', {
+      timeout: 30_000,
+    });
   });
 });

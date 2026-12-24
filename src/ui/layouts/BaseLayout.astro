@@ -27,7 +27,6 @@ import {
 import { toJsonLd, type JsonLd } from '../seo/structured-data';
 import { absoluteUrl, SITE } from '../site';
 import ChatDrawer from '../chat/ChatDrawer.astro';
-import ContactRail from '../chrome/ContactRail.astro';
 import ErrorReporter from '../chrome/ErrorReporter.astro';
 import SiteFooter from '../chrome/SiteFooter.astro';
 import SiteHeader, { type NavItem } from '../chrome/SiteHeader.astro';
@@ -47,6 +46,8 @@ interface Props {
   noindex?: boolean;
   ogType?: 'website' | 'article';
   jsonLd?: JsonLd;
+  /** The page ends on the bank, with the narcissi whose roots reach into the footer. */
+  bank?: boolean;
 }
 
 const {
@@ -58,6 +59,7 @@ const {
   noindex = false,
   ogType = 'website',
   jsonLd,
+  bank = false,
 } = Astro.props;
 const t = dictionaryFor(locale);
 const alternates = route ? alternatesFor(route) : null;
@@ -101,7 +103,7 @@ const switchTo = alternates ? { href: alternates[otherLocale], locale: otherLoca
 
     <meta name="color-scheme" content="dark" />
     <!-- tokens-allow: meta tags need a literal color; keep in sync with the dark --canvas token -->
-    <meta name="theme-color" content="#0b0b0d" />
+    <meta name="theme-color" content="#070808" />
     <meta name="generator" content={Astro.generator} />
     <link rel="preload" href={textFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -131,22 +133,19 @@ const switchTo = alternates ? { href: alternates[otherLocale], locale: otherLoca
       navItems={navItems}
       switchTo={switchTo}
       chatLabel={PUBLIC_CHAT_ENABLED ? t.chat.open : null}
+      githubUrl={SITE.githubUrl}
+      linkedinUrl={SITE.linkedinUrl}
     />
     <main id="main" tabindex="-1" class="flex-1 focus:outline-none">
       <slot />
     </main>
-    <ContactRail
-      t={t}
-      email={SITE.email}
-      githubUrl={SITE.githubUrl}
-      linkedinUrl={SITE.linkedinUrl}
-    />
     <SiteFooter
       t={t}
       repositoryUrl={SITE.repositoryUrl}
       privacyHref={privacyPath(locale)}
       notesHref={notesPath(locale)}
       nowHref={nowPath(locale)}
+      roots={bank}
     />
     {PUBLIC_CHAT_ENABLED && (
       <ChatDrawer t={t} locale={locale} email={SITE.email} siteKey={PUBLIC_TURNSTILE_SITE_KEY} />

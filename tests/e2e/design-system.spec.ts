@@ -30,7 +30,7 @@ test.describe('accessibility', () => {
 });
 
 test.describe('one theme', () => {
-  test('stays dark, even for a visitor who chose the light theme before it was removed', async ({
+  test('starts at night, even for a visitor who chose the light theme before it was removed', async ({
     page,
   }) => {
     await page.addInitScript(() => {
@@ -38,8 +38,11 @@ test.describe('one theme', () => {
     });
     await page.goto('/');
     await expect(page.getByRole('button', { name: /tema/ })).toHaveCount(0);
-    const canvas = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(canvas).toBe('rgb(14, 13, 11)');
+    const ground = await page
+      .locator('[data-hero]')
+      .evaluate((hero) => getComputedStyle(hero).backgroundColor);
+    // --canvas at night (global.css).
+    expect(ground).toBe('rgb(7, 8, 8)');
   });
 });
 
@@ -69,7 +72,7 @@ test.describe('layout', () => {
     });
   }
 
-  test('without a photo, the about section tells the work as a timeline', async ({ page }) => {
+  test('without a photo, the about section tells the work as a list', async ({ page }) => {
     await page.goto('/');
     const about = page.locator('#about');
     await about.scrollIntoViewIfNeeded();
@@ -79,8 +82,6 @@ test.describe('layout', () => {
     await expect(about.getByRole('region', { name: 'Formación' })).toContainText(
       'Universidad del Norte',
     );
-    // The live time in Barranquilla replaces the dashes once the script runs.
-    await expect(about.locator('[data-clock-time]')).toHaveText(/\d{1,2}:\d{2}/);
   });
 
   test('pages are served at clean URLs without a redirect', async ({ request }) => {

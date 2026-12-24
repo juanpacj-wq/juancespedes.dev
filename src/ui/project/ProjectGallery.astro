@@ -8,11 +8,11 @@ import { captionFor, frameFor, type ProjectImage } from './media';
 import { SCREENSHOT_QUALITY, SCREENSHOT_WIDTHS } from './screenshots';
 
 /**
- * The product in screenshots (ADR 0022). Each image sits in the frame of where it runs: a browser
- * window for wide screenshots, a phone for tall ones, none for images that bring their own window
- * (a terminal). The slides form a row that snaps into place,
- * so it scrolls by swipe or keyboard without JavaScript; the case study script adds the tabs with
- * an auto-advancing progress bar and the enlarged view. The caption is the text alternative.
+ * The product in screenshots (ADR 0022): a row of large screens standing on the dark water, each
+ * with its reflection. A phone capture keeps the outline of a phone; the rest are shown as they
+ * are. The row snaps into place, so it scrolls by swipe or keyboard without JavaScript; the case
+ * study script adds the tabs with an auto-advancing bar and the enlarged view. The caption is the
+ * text alternative.
  *
  * The screenshots sit below the first screen, and a lazy image within the browser's look-ahead
  * distance still downloads with the page (CLAUDE.md, the performance budget): their addresses
@@ -24,18 +24,16 @@ interface Props {
   slug: string;
   locale: Locale;
   images: readonly ProjectImage[];
-  /** Shown in the browser frame's address bar. */
-  address: string;
 }
 
-const { t, slug, locale, images, address } = Astro.props;
+const { t, slug, locale, images } = Astro.props;
 const two = (n: number) => String(n + 1).padStart(2, '0');
 const slides = await Promise.all(
   images.map(async (image) => {
     const tall = image.src.height > image.src.width;
     const widths = [...(tall ? SCREENSHOT_WIDTHS.tall : SCREENSHOT_WIDTHS.wide)];
     // A wide slide is at most 64rem (1024 px), so a 2x screen needs a 2048 px file.
-    const sizes = tall ? '(min-width: 640px) 22rem, 70vw' : '(min-width: 1088px) 1024px, 94vw';
+    const sizes = tall ? 'min(62vw, 22rem)' : 'min(88vw, 122vh)';
     const [avif, webp, large] = await Promise.all([
       getImage({ src: image.src, widths, sizes, format: 'avif', quality: SCREENSHOT_QUALITY.avif }),
       getImage({ src: image.src, widths, sizes, format: 'webp', quality: SCREENSHOT_QUALITY.webp }),
@@ -65,25 +63,17 @@ const slides = await Promise.all(
 );
 ---
 
-<div class="cs-gallery" data-gallery>
-  <ol class="cs-gallery-track" aria-label={t.project.gallery} data-gallery-track>
+<div class="shots" data-shots>
+  <ol class="shots-track" aria-label={t.project.gallery} data-shots-track>
     {slides.map(({ frame, tall, sizes, avif, webp, caption, large }, index) => (
-      <li class:list={['cs-slide', tall && 'cs-slide--tall']} data-slide={index}>
-        <figure class="flex flex-col gap-4">
+      <li class:list={['shot', tall && 'shot--tall']} data-slide={index}>
+        <figure>
           <a
             href={large}
-            class:list={['cs-frame', `cs-frame--${frame}`]}
+            class:list={['screen', `screen--${frame}`]}
             data-zoom={index}
             data-caption={caption}
           >
-            {frame === 'browser' && (
-              <span class="cs-frame-bar" aria-hidden="true">
-                <i />
-                <i />
-                <i />
-                <span>{address}</span>
-              </span>
-            )}
             <picture>
               <source type="image/avif" data-srcset={avif} sizes={sizes} />
               <source type="image/webp" data-srcset={webp.srcset} sizes={sizes} />
@@ -110,52 +100,40 @@ const slides = await Promise.all(
                 class="block h-auto w-full"
               />
             </noscript>
-            <span class="cs-frame-zoom" aria-hidden="true">
-              <Icon name="search" size={16} />
-            </span>
             <span class="sr-only">{t.project.enlarge}</span>
           </a>
-          <figcaption class="flex gap-3 text-small text-pretty text-muted">
-            <span class="font-mono text-eyebrow text-accent-ink" aria-hidden="true">
-              {two(index)}
-            </span>
-            {caption}
-          </figcaption>
+          <figcaption>{caption}</figcaption>
         </figure>
       </li>
     ))}
   </ol>
 
   {slides.length > 1 && (
-    <div class="cs-gallery-tabs" hidden data-gallery-tabs>
+    <div class="shots-tabs" hidden data-shots-tabs>
       {slides.map(({ caption }, index) => (
-        // The name starts with the visible number, so voice control can say "02" (WCAG 2.5.3).
         <button
           type="button"
-          class="cs-gallery-tab"
+          class="shots-tab"
           data-go={index}
           aria-label={`${two(index)}. ${caption}`}
         >
-          <span class="cs-gallery-tab-bar" aria-hidden="true">
+          <span class="shots-bar" aria-hidden="true">
             <span />
-          </span>
-          <span class="font-mono text-eyebrow text-subtle" aria-hidden="true">
-            {two(index)}
           </span>
         </button>
       ))}
     </div>
   )}
 
-  <dialog class="cs-lightbox" aria-label={t.project.gallery} data-lightbox>
-    <div class="cs-lightbox-inner">
+  <dialog class="lightbox" aria-label={t.project.gallery} data-lightbox>
+    <div class="lightbox-inner">
       <img alt="" data-lightbox-image />
       <div class="flex flex-wrap items-center justify-between gap-4">
         <p class="max-w-2xl text-small text-pretty text-ink" data-lightbox-caption></p>
         <div class="flex items-center gap-2">
           <button
             type="button"
-            class="cs-step"
+            class="step"
             data-lightbox-step="-1"
             aria-label={t.project.previousImage}
           >
@@ -163,18 +141,13 @@ const slides = await Promise.all(
           </button>
           <button
             type="button"
-            class="cs-step"
+            class="step"
             data-lightbox-step="1"
             aria-label={t.project.nextImage}
           >
             <Icon name="arrow-right" size={16} />
           </button>
-          <button
-            type="button"
-            class="cs-step"
-            data-lightbox-close
-            aria-label={t.project.closeImage}
-          >
+          <button type="button" class="step" data-lightbox-close aria-label={t.project.closeImage}>
             <Icon name="close" size={16} />
           </button>
         </div>

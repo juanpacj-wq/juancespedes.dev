@@ -5,7 +5,7 @@ experience:
     period: { start: '2024-07', end: null }
     summary: Development, operation and security of a power generation company's information systems, plus integration and analysis of its operational and financial data.
     highlights:
-      - Put 6 web systems of my own into production, used by operations, procurement, communications and finance.
+      - Put 7 systems of my own into production, used by operations, procurement, communications and finance.
       - Rebuilt the bilingual corporate website (134 pages) to WCAG 2.2 AA, with automatic-rollback deployments.
       - Built the digital operations logbook for four power plants and real-time generation telemetry.
       - Rescued a legacy e-invoicing ETL pipeline without stopping operations.

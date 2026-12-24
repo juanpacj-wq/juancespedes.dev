@@ -5,18 +5,13 @@
  * which smear small type. Astro never enlarges a file past its own width.
  */
 export const SCREENSHOT_WIDTHS = {
-  /** A browser frame, up to 64rem (1024 px) wide. */
+  /** A browser frame, as wide as the screen lets it be (ProjectGallery). */
   wide: [640, 960, 1280, 1600, 2048, 2400],
-  /**
-   * The home page stage: about 900 to 1500 px wide on laptops and desktops, and at least 32rem
-   * on phones. Even steps, so the file chosen is near the size it is painted at.
-   */
-  stage: [720, 1080, 1440, 1800, 2160, 2880],
   /** A phone frame in the gallery, up to 22rem. */
   tall: [360, 540, 720, 1080],
   /** A phone beside others (ProjectScreens), up to 15rem. */
   phone: [300, 480, 720, 960],
-  /** A tablet beside the phones, up to 24rem. */
+  /** A tablet beside the phones, up to 30rem. */
   tablet: [480, 768, 1080, 1536],
 } as const;
 

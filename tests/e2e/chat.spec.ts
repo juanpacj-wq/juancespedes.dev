@@ -91,6 +91,35 @@ test.describe('ask me', () => {
     ).toEqual([]);
   });
 
+  test('an answer on its way does not land in the conversation started after it', async ({
+    page,
+  }) => {
+    let answer: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    await page.route('**/api/chat', async (route) => {
+      await held;
+      // The page dropped the request, so there may be nobody left to answer.
+      await route
+        .fulfill({
+          contentType: 'application/x-ndjson',
+          body: '{"type":"text","text":"Tarde"}\n{"type":"done","outcome":"complete"}\n',
+        })
+        .catch(() => undefined);
+    });
+    const panel = await openChat(page);
+    await panel.getByRole('button', { name: '¿Ha trabajado con Oracle?' }).click();
+    await expect(panel.locator('.chat-message')).toHaveCount(2);
+
+    await panel.getByRole('button', { name: 'Nueva conversación' }).click();
+    answer();
+    await readyToAsk(panel);
+    await expect(panel.locator('.chat-message')).toHaveCount(0);
+    await expect(panel.getByRole('log')).not.toContainText('Tarde');
+    await expect(panel.getByLabel('Tu pregunta')).toHaveValue('');
+  });
+
   test('the conversation follows the visitor to another page', async ({ page }) => {
     await asNewVisitor(page);
     const panel = await openChat(page);
@@ -164,6 +193,38 @@ test.describe('ask me', () => {
 });
 
 test.describe('chat panel', () => {
+  test('the sphere is there from the first screen, clear of the name, and sinks to its corner', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    const sphere = page.locator('.chat-trigger');
+    await expect(sphere).toBeVisible();
+    const boxOf = async (selector: string) => {
+      const box = await page.locator(selector).boundingBox();
+      if (!box) throw new Error(`${selector} is not on the page`);
+      return box;
+    };
+    await expect
+      .poll(async () => {
+        const [ball, name] = [await boxOf('.chat-trigger'), await boxOf('.hero-name')];
+        return ball.y + ball.height <= name.y || ball.y >= name.y + name.height;
+      })
+      .toBe(true);
+
+    // A jump past the first screen, as the menu does, finds it in the corner.
+    await page.evaluate(() => {
+      scrollTo({ top: innerHeight * 4, behavior: 'instant' });
+    });
+    await expect(sphere).toBeVisible();
+    const height = page.viewportSize()?.height ?? 0;
+    await expect
+      .poll(async () => {
+        const ball = await boxOf('.chat-trigger');
+        return Math.round(height - ball.y - ball.height);
+      })
+      .toBeLessThanOrEqual(33);
+  });
+
   test('Escape closes it and gives focus back to the sphere', async ({ page }) => {
     await page.goto('/');
     const trigger = page.locator('.chat-trigger');

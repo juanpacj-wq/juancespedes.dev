@@ -42,14 +42,14 @@ test.describe('technical notes', () => {
     }
   }
 
-  test("code sits on the site surface, not on Shiki's own background", async ({ page }) => {
+  test("code sits on the ground of the night, not on Shiki's own background", async ({ page }) => {
     await page.goto('/notas/strict-csp-astro-cloudflare');
     const background = await page
       .locator('.prose pre')
       .first()
       .evaluate((pre) => getComputedStyle(pre).backgroundColor);
-    // --surface-raised (global.css).
-    expect(background).toBe('rgb(30, 28, 25)');
+    // --code-ground (global.css).
+    expect(background).toBe('rgb(16, 19, 19)');
   });
 });
 

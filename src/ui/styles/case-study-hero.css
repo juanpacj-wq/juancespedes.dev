@@ -1,204 +1,196 @@
 /*
- * The first screen of a case study (src/ui/project/ProjectArticle.astro, ADR 0021): reading
- * progress, the title, the stage with the product and their motion. Kept small so Astro inlines it
- * in the HTML; the chapters' styles (case-study.css) load after the first paint, never blocking it
- * (CLAUDE.md, the performance budget).
+ * The first screen of a project page (ProjectArticle.astro, ADR 0035). Kept small so Astro inlines
+ * it in the HTML; the chapters' styles (case-study.css) load after the first paint, never blocking
+ * it (CLAUDE.md, the performance budget). The numbers of the framing are the ones in
+ * src/ui/pool/framing.ts, so the water lands exactly on this picture.
  */
 
-@layer components {
-  /* The stage and the bleeding bands overflow sideways; the page never scrolls sideways. */
-  .cs-article {
-    overflow-x: clip;
+.case-hero {
+  --pool-ground: var(--color-canvas);
+  --pool-tint: var(--color-water-tint);
+  --pool-ink: var(--color-ink);
+  --pool-code: var(--color-accent);
+  --pool-glint: var(--color-glint);
+  --pool-shallow: var(--color-shallow);
+  --pool-shadow: var(--color-deep);
+
+  /* Twice the screen, and the page comes over the second half while the first stays. */
+  height: 200svh;
+  margin-bottom: calc(-100svh + clamp(3.5rem, 11vh, 7rem));
+}
+
+/* Until the chapters have their styles, nothing of theirs may widen the page. */
+.case:not([data-chapters-ready]) .case-body {
+  overflow-x: clip;
+}
+
+/* Measured by its own width: the chat panel narrows the page on wide screens. */
+.case-stage {
+  container-type: inline-size;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.case-body {
+  position: relative;
+  z-index: 1;
+}
+
+.case-screen {
+  position: absolute;
+  bottom: 36%;
+  left: 50%;
+  width: min(62cqi, 54.5svh * var(--ratio));
+  aspect-ratio: var(--ratio);
+  translate: -50% 0;
+  -webkit-box-reflect: below 0
+    linear-gradient(transparent 55%, color-mix(in srgb, var(--color-ink) 30%, transparent));
+}
+
+.case-screen img {
+  width: 100%;
+  height: 100%;
+}
+
+.case-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+}
+
+.case-canvas[data-live] {
+  visibility: visible;
+}
+
+.case-name,
+.case-next-name {
+  position: absolute;
+  top: 68.5%;
+  left: var(--gutter);
+  font-family: var(--font-display);
+  font-size: min(var(--wide) * 0.945cqi, 23svh);
+  font-weight: 500;
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.case-hero[data-live] .case-name {
+  color: transparent;
+}
+
+.case-caption {
+  position: absolute;
+  right: 7rem;
+  bottom: 1.5rem;
+  left: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  gap: 2rem;
+  font-size: 0.8125rem;
+}
+
+.case-caption span:last-child {
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .case-screen {
+    bottom: 56%;
+    width: min(92cqi, 36svh * var(--ratio));
   }
 
-  /* Until the chapters' sheet applies (ProjectArticle.astro), nothing transitions: its arrival
-     must not fade text in or out, which also leaves it half drawn for the contrast checks. */
-  .cs-article:not([data-chapters-ready]) *,
-  .cs-article:not([data-chapters-ready]) *::before,
-  .cs-article:not([data-chapters-ready]) *::after {
-    transition: none !important;
+  .case-name,
+  .case-next-name {
+    top: 49%;
+    font-size: min(var(--tall) * 0.9cqi, 12svh);
   }
 
-  /* ---------- Reading progress ---------- */
-
-  .cs-progress {
-    display: none;
+  .case-name span,
+  .case-next-name span {
+    display: block;
   }
 
-  @supports (animation-timeline: scroll()) {
-    .cs-progress {
-      position: fixed;
-      inset: 0 0 auto;
-      z-index: 60;
-      display: block;
-      height: 2px;
-      transform-origin: 0 50%;
-      background: var(--color-accent);
-      pointer-events: none;
-      animation: cs-progress linear both;
-      animation-timeline: scroll(root);
-    }
-  }
-
-  /* ---------- Hero ---------- */
-
-  .cs-word {
-    display: inline-block;
-  }
-
-  /* The product on a stage: a glow, a dot grid and the screen leaning out of the bottom. */
-  .cs-stage {
-    --glow: var(--color-accent);
-    position: relative;
-    isolation: isolate;
-    overflow: hidden;
-    aspect-ratio: 4 / 3;
-    border-radius: var(--radius-panel);
-    background:
-      radial-gradient(
-        60% 75% at 62% 100%,
-        color-mix(in srgb, var(--glow) 24%, transparent),
-        transparent 72%
-      ),
-      var(--color-surface);
-    box-shadow: var(--shadow-bevel);
-  }
-
-  .cs-stage[data-tone='success'] {
-    --glow: var(--color-success);
-  }
-
-  .cs-stage::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(
-      color-mix(in srgb, var(--color-ink) 16%, transparent) 1px,
-      transparent 1.5px
-    );
-    background-size: 22px 22px;
-    mask-image: radial-gradient(90% 90% at 50% 0%, black, transparent 75%);
-  }
-
-  .cs-stage-rise {
-    position: absolute;
-    inset: 16% -8% -14% 8%;
-  }
-
-  .cs-stage-screen {
-    width: 100%;
-    height: 100%;
-    border-radius: var(--radius-card);
-    box-shadow: var(--shadow-lift);
-    transform: rotate(-3deg);
-    transform-origin: 0 0;
-  }
-
-  @media (min-width: 40rem) {
-    .cs-stage {
-      aspect-ratio: 16 / 9;
-    }
-
-    .cs-stage-rise {
-      inset: 14% -6% -18% 14%;
-    }
-  }
-
-  @media (min-width: 64rem) {
-    .cs-stage {
-      aspect-ratio: 16 / 8;
-    }
-
-    .cs-stage-rise {
-      inset: 13% -4% -22% 24%;
-    }
-  }
-
-  /* Glass labels with the first figures, floating over the stage. */
-  .cs-badge {
-    position: absolute;
-    z-index: 2;
-    display: none;
-    width: 15rem;
-    flex-direction: column;
+  .case-caption {
+    display: grid;
     gap: 0.25rem;
-    border-radius: var(--radius-card);
-    background: color-mix(in srgb, var(--color-surface-raised) 72%, transparent);
-    padding: 1rem 1.25rem;
-    box-shadow: var(--shadow-bevel), var(--shadow-lift);
-    backdrop-filter: blur(14px) saturate(140%);
-  }
-
-  @media (min-width: 64rem) {
-    .cs-badge {
-      display: flex;
-    }
-  }
-
-  .cs-badge--one {
-    top: 14%;
-    left: 4%;
-  }
-
-  .cs-badge--two {
-    bottom: 10%;
-    left: 9%;
   }
 }
 
-@layer utilities {
-  @media (prefers-reduced-motion: no-preference) {
-    /* The title arrives word by word; the text is painted from the first frame. */
-    .cs-word {
-      animation: cs-word 1.2s var(--ease-out) both;
-      animation-delay: calc(var(--i) * 55ms);
-    }
+/* The top of the page under the first screen: what the project is. */
+.case-lead {
+  padding: 14vh var(--gutter) 10vh;
+}
 
-    .cs-fade {
-      animation: cs-word 1.2s var(--ease-out) 350ms both;
-    }
+.case-summary {
+  max-width: 34ch;
+  font-size: clamp(1.75rem, 1rem + 2.6vw, 3.75rem);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  text-wrap: pretty;
+}
 
-    .cs-stage-rise {
-      animation: cs-stage 1.6s var(--ease-out) 200ms both;
-    }
+.case-facts {
+  display: grid;
+  margin-top: 12vh;
+}
 
-    @supports (animation-timeline: view()) {
-      .cs-stage-screen {
-        animation: cs-straighten linear both;
-        animation-timeline: view();
-        animation-range: exit 0% exit 100%;
-      }
-    }
+.case-facts > div {
+  display: grid;
+  gap: 0.25rem 2rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.case-facts dt,
+.case-note {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.case-facts dd {
+  max-width: 44rem;
+}
+
+.case-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+}
+
+.case-note {
+  max-width: 44rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+@media (min-width: 60rem) {
+  .case-facts > div {
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .case-facts dd {
+    grid-column: 2;
+  }
+
+  .case-facts dt {
+    grid-row: 1 / span 9;
+  }
+
+  .case-note {
+    margin-left: calc(25% + 0.5rem);
   }
 }
 
-@keyframes cs-progress {
-  from {
-    scale: 0 1;
-  }
-
-  to {
-    scale: 1 1;
-  }
-}
-
-@keyframes cs-word {
-  from {
-    filter: blur(10px);
-    translate: 0 0.35em;
-  }
-}
-
-@keyframes cs-stage {
-  from {
-    translate: 0 12%;
-    rotate: 3deg;
-  }
-}
-
-@keyframes cs-straighten {
-  to {
-    transform: rotate(0deg) translateY(-6%);
-  }
+/* Until the chapters' sheet applies nothing below transitions: its arrival must not fade text. */
+.case:not([data-chapters-ready]) .case-body *,
+.case:not([data-chapters-ready]) .case-chapters {
+  transition: none !important;
 }

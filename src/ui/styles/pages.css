@@ -1,0 +1,170 @@
+/* The pages for reading (notes, now, privacy): on the bank, with one large title and one column. */
+
+.page {
+  min-height: 100svh;
+  padding: 9rem var(--gutter) 26vh;
+}
+
+.page-title {
+  max-width: 14ch;
+  font-size: var(--text-display);
+  font-weight: 500;
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  text-wrap: balance;
+}
+
+.page-lead {
+  max-width: 34rem;
+  margin-top: 2rem;
+  font-size: var(--text-lead);
+  line-height: 1.5;
+}
+
+.page-date {
+  margin-top: 1rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.page-rows {
+  margin-top: 12vh;
+}
+
+.page-row {
+  position: relative;
+  display: grid;
+  gap: 0.5rem 2rem;
+  padding-block: 1.5rem 2.75rem;
+  border-top: 1px solid var(--color-line-strong);
+}
+
+.page-row > :is(time, h2) {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.page-row ul {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.page-row p,
+.page-row li {
+  max-width: 44rem;
+  text-wrap: pretty;
+}
+
+.page-row .page-row-title {
+  max-width: 24ch;
+  margin-bottom: 0.75rem;
+  color: var(--color-ink);
+  font-size: var(--text-quote);
+  font-weight: 500;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.page-row-title a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 700ms var(--ease-water);
+}
+
+.page-row-title a::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.page-row:hover .page-row-title a {
+  background-size: 100% 1px;
+}
+
+.page-small {
+  margin-top: 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.page-text {
+  max-width: 42rem;
+  margin-top: 12vh;
+}
+
+.page-text h2 {
+  margin: 3rem 0 0.75rem;
+  font-size: var(--text-title);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.page-text p {
+  line-height: 1.65;
+}
+
+.page-outline {
+  margin-bottom: 3rem;
+}
+
+.page-outline h2 {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.page-outline a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-weight: 500;
+}
+
+.page-outline a:hover {
+  color: var(--color-accent-ink);
+}
+
+@media (min-width: 60rem) {
+  .page-row {
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .page-text {
+    margin-left: calc(25% + 0.5rem);
+  }
+
+  .page-body {
+    display: grid;
+    align-items: start;
+    gap: 2rem;
+    margin-top: 12vh;
+    grid-template-columns: 1fr 3fr;
+  }
+
+  .page-body > .page-text {
+    margin: 0;
+    grid-column: 2;
+  }
+
+  .page-outline {
+    position: sticky;
+    top: 5rem;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 59.99rem) {
+  .page-body {
+    margin-top: 5rem;
+  }
+
+  .page-body > .page-text {
+    margin-top: 0;
+  }
+}
+
+/* A note's title is a sentence, not a word. */
+.page-title--note {
+  max-width: 20ch;
+  font-size: var(--text-heading);
+  line-height: 1;
+}

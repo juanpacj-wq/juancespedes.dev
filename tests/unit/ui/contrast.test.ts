@@ -5,21 +5,22 @@ import { describe, expect, it } from 'vitest';
 
 /*
  * Reads the color tokens straight from the stylesheet, so this test breaks the moment a token
- * change drops a text/background pair below WCAG 2.2 AA. The site has one theme (ADR 0032).
+ * change drops a text/background pair below WCAG 2.2 AA at any depth of the water (ADR 0035).
  */
 
 const css = readFileSync(join(process.cwd(), 'src/ui/styles/global.css'), 'utf8');
 
-// The theme values: the first :root block of the stylesheet.
-const theme = /:root \{([^}]*)\}/.exec(css)?.[1] ?? '';
+const tokensOf = (block: string): [string, string][] =>
+  [...block.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].flatMap(([, name, value]) =>
+    name && value ? [[name, value] as [string, string]] : [],
+  );
 
-const tokens = (() => {
-  const result = new Map<string, string>();
-  for (const [, name, value] of theme.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)) {
-    if (name && value) result.set(name, value);
-  }
-  return result;
-})();
+// The night is the first :root block; every other depth says only what it changes.
+const night = new Map(tokensOf(/:root \{([^}]*)\}/.exec(css)?.[1] ?? ''));
+const depths = new Map([['night', night]]);
+for (const [, depth, block] of css.matchAll(/^\[data-depth='(\w+)'\] \{([^}]*)\}/gm)) {
+  if (depth && block) depths.set(depth, new Map([...night, ...tokensOf(block)]));
+}
 
 const channel = (value: number): number => {
   const c = value / 255;
@@ -36,43 +37,56 @@ const contrast = (a: string, b: string): number => {
   return ((high ?? 0) + 0.05) / ((low ?? 0) + 0.05);
 };
 
-const color = (name: string): string => {
-  const token = tokens.get(name);
-  if (!token) throw new Error(`token --${name} not found in global.css`);
+const color = (depth: string, name: string): string => {
+  const token = depths.get(depth)?.get(name);
+  if (!token) throw new Error(`token --${name} not found at depth ${depth}`);
   return token;
 };
 
-/** [foreground, background, minimum ratio]. 4.5 for text, 3 for non-text UI (WCAG 1.4.11). */
-const PAIRS: readonly (readonly [string, string, number])[] = [
+type Pair = readonly [foreground: string, background: string, minimum: number];
+
+/** 4.5 for text, 3 for non-text UI (WCAG 1.4.11). At every depth: */
+const EVERYWHERE: readonly Pair[] = [
   ['ink', 'canvas', 4.5],
+  ['canvas', 'ink', 4.5],
+  ['muted', 'canvas', 4.5],
+  ['accent-ink', 'canvas', 4.5],
+];
+
+/** Where panels, forms and notes live. */
+const WITH_SURFACES: readonly Pair[] = [
   ['ink', 'surface', 4.5],
   ['ink', 'surface-raised', 4.5],
-  ['muted', 'canvas', 4.5],
+  ['ink', 'frame', 4.5],
   ['muted', 'surface', 4.5],
   ['muted', 'surface-raised', 4.5],
   ['subtle', 'canvas', 4.5],
   ['subtle', 'surface', 4.5],
-  ['accent-ink', 'canvas', 4.5],
+  ['subtle', 'frame', 4.5],
   ['accent-ink', 'surface', 4.5],
   ['on-accent', 'accent', 4.5],
-  // Frames carry a label row; the featured service inverts ink and canvas (ADR 0018).
-  ['ink', 'frame', 4.5],
-  ['subtle', 'frame', 4.5],
-  ['canvas', 'ink', 4.5],
   ['success', 'surface-raised', 3],
   ['success', 'canvas', 3],
   ['success', 'surface', 3],
   ['line-strong', 'canvas', 1.3],
 ];
 
+const CASES = [...depths.keys()].flatMap((depth) =>
+  [...EVERYWHERE, ...(/^\d$/.test(depth) ? [] : WITH_SURFACES)].map(
+    (pair) => [depth, ...pair] as const,
+  ),
+);
+
 describe('color tokens', () => {
-  it('declares every token with one value', () => {
-    expect(tokens.size).toBeGreaterThanOrEqual(12);
+  it('reads every depth of the water', () => {
+    expect(new Set(depths.keys())).toEqual(
+      new Set(['night', 'shallow', 'bank', '1', '2', '3', '4', '5', '6']),
+    );
     expect(css).not.toContain('light-dark(');
   });
 
-  it.each(PAIRS)('%s on %s meets %d:1', (foreground, background, minimum) => {
-    const ratio = contrast(color(foreground), color(background));
+  it.each(CASES)('at %s, %s on %s meets %d:1', (depth, foreground, background, minimum) => {
+    const ratio = contrast(color(depth, foreground), color(depth, background));
     expect(ratio, `${foreground} on ${background}: ${ratio.toFixed(2)}`).toBeGreaterThanOrEqual(
       minimum,
     );

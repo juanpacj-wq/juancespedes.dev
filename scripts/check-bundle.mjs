@@ -11,8 +11,10 @@ const BUDGET_KB = {
   // scripts are deferred modules, so none of this blocks the first paint; the budget keeps it
   // from growing unnoticed. Raised from 75 to 80 for the case study motion (about 3 kB, loaded
   // on project pages only, ADR 0021), and to 82 for the header script (1.6 kB: the theme switch,
-  // moved out of the inline HTML of every page, plus the menu motion).
-  total: 82,
+  // moved out of the inline HTML of every page, plus the menu motion). Raised to 97 for the water
+  // (ADR 0035): its own WebGL engine and scenes, 13 kB that load after the page has finished and
+  // only where a graphics card draws them, while the HTML of the home page went from 28 to 17 kB.
+  total: 97,
   // Any single chunk other than the shared React runtime.
   chunk: 10,
 };

@@ -2,8 +2,8 @@
 
 Images for each project, picked up by file name (`src/ui/project/media.ts`):
 
-- `card.*`: screenshot shown on the home page card. Without it the card draws a placeholder.
-- `cover.*`: wide image under the title of the project page.
+- `cover.*`: the screen of the project, in the home page gallery and at the top of its page.
+- `card.*`: used in its place when there is no cover.
 - `gallery-1.*`, `gallery-2.*`...: screenshots in the project page's "solution" gallery, in order.
 - `mobile-1.*`, `mobile-2.*`...: the same product on phones and a tablet, shown side by side under
   the gallery to prove the site is responsive. Only for products that are meant to be used on a
@@ -29,6 +29,5 @@ redacted: [ADR 0022](../../../docs/adr/0022-real-screenshots-and-gallery.md).
 ## Stock placeholders
 
 A file whose name ends in `.stock` (`cover.stock.webp`) is a stand-in photo. Project pages never
-show one: a generic photo says nothing about the product, so the page draws the app window
-instead (ADR 0021). Every project now has real captures, so none remain; if a new project needs a
+show one: a generic photo says nothing about the product (ADR 0021). Every project now has real captures, so none remain; if a new project needs a
 stand-in, list its source and license here and delete it when the real image arrives.

@@ -1,0 +1,231 @@
+/*
+ * The grammar of motion of the site (ADR 0035): the line of the water between sections, letters
+ * that rise from their reflection, and the tide that brings the next page in.
+ */
+
+.depth {
+  position: relative;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+.waterline {
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: clamp(3.5rem, 11vh, 7rem);
+  overflow: visible;
+}
+
+.waterline [data-water-body] {
+  fill: var(--color-canvas);
+}
+
+.waterline [data-water-crest] {
+  fill: none;
+  stroke: color-mix(in srgb, var(--color-glint) 70%, var(--color-canvas));
+  stroke-width: 1.25;
+}
+
+.giant {
+  font-family: var(--font-display);
+  font-size: var(--text-giant);
+  font-weight: 500;
+  line-height: var(--text-giant--line-height);
+  letter-spacing: var(--text-giant--letter-spacing);
+}
+
+.surface-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.surface-letter {
+  display: inline-block;
+  transform-origin: 50% 84%;
+  transition:
+    transform 1.25s var(--ease-water) calc(var(--i) * 34ms),
+    opacity 0.5s linear calc(var(--i) * 34ms);
+}
+
+[data-surface='under'] .surface-letter {
+  opacity: 0;
+  transform: perspective(5em) rotateX(178deg);
+}
+
+/* A line of text that fills with ink as it is read. */
+.ink-word {
+  animation: ink linear both;
+  animation-timeline: --ink;
+  animation-range: contain calc(var(--at) * 78%) contain calc(var(--at) * 78% + 20%);
+}
+
+@keyframes ink {
+  from {
+    /* Large text keeps 3:1 from the start, at every depth it is used in. */
+    opacity: 0.54;
+  }
+}
+
+@supports not (animation-timeline: view()) {
+  .ink-word {
+    animation: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ink-word {
+    animation: none;
+  }
+}
+
+/* The next page comes in as a tide: it rises over the one being left, with the water's own edge. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: ebb 900ms var(--ease-in-out) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: tide 900ms var(--ease-in-out) both;
+  }
+}
+
+@keyframes ebb {
+  to {
+    filter: brightness(0.4);
+    translate: 0 -14vh;
+  }
+}
+
+@keyframes tide {
+  from {
+    clip-path: polygon(
+      0% 112%,
+      9% 108%,
+      18% 106%,
+      27% 108%,
+      36% 112%,
+      45% 115%,
+      55% 114%,
+      64% 110%,
+      73% 107%,
+      82% 107%,
+      91% 110%,
+      100% 113%,
+      100% 130%,
+      0% 130%
+    );
+  }
+
+  to {
+    clip-path: polygon(
+      0% -8%,
+      9% -12%,
+      18% -14%,
+      27% -12%,
+      36% -8%,
+      45% -6%,
+      55% -7%,
+      64% -11%,
+      73% -14%,
+      82% -13%,
+      91% -10%,
+      100% -7%,
+      100% 101%,
+      0% 101%
+    );
+  }
+}
+
+/*
+ * A figure standing in still water (StandingFigure.astro). The typeface's capitals are 0.65 em tall
+ * and its ascent less its descent is 0.65 em too, so with that line height the box goes from the top
+ * of the figure to its baseline: it stands exactly on the line.
+ */
+.standing {
+  position: relative;
+  padding-bottom: 0.014em;
+  border-bottom: 1px solid var(--color-line-strong);
+  font-weight: 500;
+  line-height: 0.65;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  view-timeline: --standing block;
+}
+
+.standing-air,
+.standing-air > span,
+.standing-water::before {
+  display: block;
+  width: fit-content;
+}
+
+/* Under the line there is water: what has not come up yet is not seen. */
+.standing-air {
+  clip-path: inset(-0.4em -0.1em -0.3em);
+}
+
+.standing-water {
+  position: absolute;
+  top: calc(100% + 1px);
+  left: -0.12em;
+  height: 0.46em;
+  /* Room at the sides, so a ripple never cuts a letter. */
+  padding: 0.014em 0.12em 0;
+  overflow: clip;
+  opacity: 0.22;
+  filter: url('#still-water');
+  mask-image: linear-gradient(currentcolor, transparent 92%);
+  pointer-events: none;
+}
+
+.standing-water::before {
+  content: attr(data-figure) / '';
+  transform: scaleY(-1);
+  transition: transform 1.8s var(--ease-water);
+}
+
+/* Passing over a result stirs its water, never the figure. */
+li:hover > .standing .standing-water::before {
+  transform: translateX(0.045em) scaleY(-1);
+}
+
+.still-water {
+  position: absolute;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .standing-air,
+    .standing-air > span,
+    .standing-water::before {
+      animation: standing-up var(--ease-rise) both;
+      animation-timeline: --standing;
+      animation-range: entry 0% cover 32%;
+    }
+
+    .standing-air {
+      animation-name: standing-clear;
+    }
+
+    .standing-water::before {
+      --from: -0.95em;
+    }
+  }
+}
+
+@keyframes standing-up {
+  from {
+    translate: 0 var(--from, 0.95em);
+  }
+}
+
+@keyframes standing-clear {
+  0%,
+  85% {
+    clip-path: inset(-0.4em -0.1em -0.014em);
+  }
+}

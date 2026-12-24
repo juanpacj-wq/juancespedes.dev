@@ -18,11 +18,11 @@ decisions and quality checks are meant to be read.
 > Live design reference: [/design-system](https://juancespedes.dev/design-system)
 > ([docs](docs/design-system.md)).
 
-![Home page](docs/screenshots/home-dark.png)
+![Home page](docs/screenshots/home.png)
 
-| Case study: architecture drawn from data                                 | Phone                                                |
-| ------------------------------------------------------------------------ | ---------------------------------------------------- |
-| ![Architecture section of a case study](docs/screenshots/case-study.png) | ![Home page on a phone](docs/screenshots/mobile.png) |
+| The projects, as a flooded gallery                   | Phone                                                |
+| ---------------------------------------------------- | ---------------------------------------------------- |
+| ![The project gallery](docs/screenshots/gallery.png) | ![Home page on a phone](docs/screenshots/mobile.png) |
 
 ## Operations
 
@@ -103,6 +103,7 @@ Imports may only point inward. Two independent tools check it on every pull requ
 | [0032](docs/adr/0032-dark-only.md)                                 | One theme: dark                                                           |
 | [0033](docs/adr/0033-work-by-area.md)                              | Projects by area of work                                                  |
 | [0034](docs/adr/0034-engine-and-instance.md)                       | The site as the first instance of a reusable engine                       |
+| [0035](docs/adr/0035-still-water.md)                               | Still water: one pool seen from different depths                          |
 
 ## Quality gates
 

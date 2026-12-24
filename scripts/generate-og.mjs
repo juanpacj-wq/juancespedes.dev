@@ -2,14 +2,15 @@
 // Generates one Open Graph card per page and language into public/og/ (git-ignored), before the
 // Astro build. Paths match ogImagePath() in src/ui/i18n/routes.ts. Text comes from the same
 // sources as the pages: the interface dictionary and each project's frontmatter.
-import { mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 import { Resvg } from '@resvg/resvg-js';
+import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
 
 import { dictionaryFor } from '../src/ui/i18n/dictionary.ts';
-import { cardSvg } from './lib/og-card.mjs';
+import { cardSvg, oneLine, standing } from './lib/og-card.mjs';
 
 const ROOT = process.cwd();
 const OUT = join(ROOT, 'public', 'og');
@@ -17,13 +18,12 @@ const PROJECTS = join(ROOT, 'content', 'projects');
 const NOTES = join(ROOT, 'content', 'notes');
 const LOCALES = /** @type {const} */ (['es', 'en']);
 
-// Overused Grotesk and Fragment Mono ship as static TTFs in scripts/assets/fonts (OFL): resvg
-// reads TrueType, and the site carries only web fonts.
+// Overused Grotesk ships as static TTFs in scripts/assets/fonts (OFL): resvg reads TrueType, and
+// the site carries only web fonts.
 const TEXT_DIR = join(ROOT, 'scripts', 'assets', 'fonts');
 const fontFiles = [
   join(TEXT_DIR, 'OverusedGrotesk-Roman.ttf'),
   join(TEXT_DIR, 'OverusedGrotesk-SemiBold.ttf'),
-  join(TEXT_DIR, 'FragmentMono-Regular.ttf'),
 ];
 
 /** @param {string} path */
@@ -49,48 +49,68 @@ const write = (relativePath, card) => {
 const folders = (dir) => readdirSync(dir).filter((name) => statSync(join(dir, name)).isDirectory());
 const slugs = folders(PROJECTS);
 const noteSlugs = folders(NOTES);
+const SITE = 'juancespedes.dev';
 let count = 0;
+
+/** @param {string} path @param {number} [height] */
+const stand = async (path, height) => {
+  const { width = 1, height: tall = 1 } = await sharp(path).metadata();
+  const size = standing(width / tall, height);
+  const data = await sharp(path)
+    .resize(size.width * 2, size.height * 2, { fit: 'fill' })
+    .png()
+    .toBuffer();
+  return { data, ...size };
+};
+
+const ART = join(ROOT, 'src', 'assets', 'art');
+const painting = await stand(join(ART, 'narcissus-surface-1200.webp'), 376);
+const flower = await stand(join(ART, 'narcissi-b-up.webp'));
+
+/** The screen of a project: the picture its page and the gallery show. @param {string} slug */
+const screenOf = (slug) => {
+  const dir = join(ROOT, 'src', 'assets', 'projects', slug);
+  const file = ['cover.webp', 'card.webp'].map((name) => join(dir, name)).find(existsSync);
+  return file ? stand(file) : flower;
+};
+const screens = new Map(
+  await Promise.all(slugs.map(async (slug) => /** @type {const} */ ([slug, await screenOf(slug)]))),
+);
 
 for (const locale of LOCALES) {
   const t = dictionaryFor(locale);
-  const byline = `${t.profile.name} · ${t.profile.role}`;
 
   write(`${locale}/home.png`, {
-    eyebrow: t.availability.available,
-    title: t.profile.name,
-    titleSizes: [104],
-    subtitle: t.profile.role,
-    body: t.hero.pitch,
-    footer: t.profile.location,
+    name: t.profile.name,
+    caption: t.profile.role.replaceAll(' · ', ', '),
+    site: SITE,
+    picture: painting,
+    center: 720,
   });
-  write(`${locale}/privacy.png`, {
-    eyebrow: t.footer.privacy,
-    title: t.footer.privacy,
-    subtitle: t.meta.siteName,
-    footer: byline,
-  });
-  write(`${locale}/now.png`, {
-    eyebrow: t.now.eyebrow,
-    title: t.now.title,
-    subtitle: t.now.description,
-    footer: byline,
-  });
-  write(`${locale}/notes.png`, {
-    eyebrow: t.notes.eyebrow,
-    title: t.notes.title,
-    subtitle: t.notes.description,
-    footer: byline,
-  });
+  for (const [page, name] of /** @type {const} */ ([
+    ['privacy', t.footer.privacy],
+    ['now', t.now.title],
+    ['notes', t.notes.title],
+  ])) {
+    write(`${locale}/${page}.png`, {
+      name,
+      caption: t.profile.name,
+      site: SITE,
+      picture: flower,
+      center: 880,
+    });
+  }
   count += 4;
 
   for (const slug of noteSlugs) {
     const note = frontmatter(join(NOTES, slug, `${locale}.mdx`));
     if (note.status !== 'published') continue;
     write(`${locale}/notes/${slug}.png`, {
-      eyebrow: t.notes.eyebrow,
-      title: note.title,
-      subtitle: note.summary,
-      footer: byline,
+      name: t.notes.title,
+      caption: oneLine(note.title, 82),
+      site: SITE,
+      picture: flower,
+      center: 880,
     });
     count += 1;
   }
@@ -98,12 +118,11 @@ for (const locale of LOCALES) {
   for (const slug of slugs) {
     const project = frontmatter(join(PROJECTS, slug, `${locale}.mdx`));
     if (project.status !== 'published') continue;
-    const metric = project.metrics?.[0];
     write(`${locale}/projects/${slug}.png`, {
-      eyebrow: t.kindLabels[/** @type {keyof typeof t.kindLabels} */ (project.kind)],
-      title: project.title,
-      highlight: metric ? { value: metric.value, label: metric.label } : null,
-      footer: byline,
+      name: project.name,
+      caption: oneLine(project.title, 82),
+      site: SITE,
+      picture: screens.get(slug) ?? flower,
     });
     count += 1;
   }

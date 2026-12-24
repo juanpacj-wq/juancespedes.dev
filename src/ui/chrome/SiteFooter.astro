@@ -1,33 +1,41 @@
 ---
+import Narcissi from '../art/Narcissi.astro';
 import type { Dictionary } from '../i18n/dictionary';
-import Container from '../primitives/Container.astro';
-import TextLink from '../primitives/TextLink.astro';
+import Waterline from '../motion/Waterline.astro';
 
+/** The bottom of the pool. On the home page the roots of the narcissi on the bank reach into it. */
 interface Props {
   t: Dictionary;
   repositoryUrl: string;
   privacyHref: string;
   notesHref: string;
   nowHref: string;
+  /** The page above ends on the bank, with the flowers. */
+  roots?: boolean;
 }
 
-const { t, repositoryUrl, privacyHref, notesHref, nowHref } = Astro.props;
+const { t, repositoryUrl, privacyHref, notesHref, nowHref, roots = false } = Astro.props;
 ---
 
-<footer class="border-t border-line py-10">
-  <Container class="flex flex-col gap-4 text-small text-muted sm:flex-row sm:items-center sm:justify-between">
-    <p>
-      {t.footer.builtInPublic}{' '}
-      <TextLink href={repositoryUrl} external externalLabel={t.a11y.external}>
-        {t.footer.sourceCode}
-      </TextLink>
-      {' · '}
-      <TextLink href={notesHref}>{t.nav.notes}</TextLink>
-      {' · '}
-      <TextLink href={nowHref}>{t.nav.now}</TextLink>
-      {' · '}
-      <TextLink href={privacyHref}>{t.footer.privacy}</TextLink>
-    </p>
-    <p class="text-small text-subtle">{t.footer.rights}</p>
-  </Container>
+<footer class:list={['site-footer depth', roots && 'site-footer--roots']} data-depth="5">
+  <Waterline />
+  {roots && <Narcissi part="down" />}
+  <ul class="site-footer-links">
+    <li>
+      <a href={notesHref}>{t.nav.notes}</a>
+    </li>
+    <li>
+      <a href={nowHref}>{t.nav.now}</a>
+    </li>
+    <li>
+      <a href={repositoryUrl}>{t.footer.sourceCode}</a>
+    </li>
+    <li>
+      <a href={privacyHref}>{t.footer.privacy}</a>
+    </li>
+  </ul>
+  <div class="site-footer-small">
+    <p>{t.footer.rights}</p>
+    {roots && <p>{t.footer.art}</p>}
+  </div>
 </footer>

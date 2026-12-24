@@ -1,151 +1,117 @@
 /*
- * Styles of the contact rail (src/ui/chrome/ContactRail.astro, on every page). Kept in the
- * shared stylesheet so the home page's own styles stay under the 4 kB that Astro inlines
- * (CLAUDE.md, the performance budget).
+ * The frame of every page: the header line, its projects menu, the sheet with the links on phones
+ * and the footer. Styles that every page needs stay in the shared stylesheet (CLAUDE.md, the
+ * performance budget).
  */
 
-.contact-rail {
+.site-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: grid;
+  height: 4rem;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1.5rem;
+  padding-inline: var(--gutter);
+  font-size: 0.875rem;
+  transition:
+    color 350ms ease,
+    translate 700ms var(--ease-water);
+}
+
+/* A veil of the section's own colour, so what scrolls under the line does not fight with it. */
+.site-header::before {
+  position: absolute;
+  inset: 0 0 -1.5rem;
+  z-index: -1;
+  background: linear-gradient(var(--color-canvas) 35%, transparent);
+  content: '';
+  pointer-events: none;
+}
+
+/* Reading down, the line leaves; it comes back on the first move up. */
+.site-header[data-away]:not(:focus-within) {
+  translate: 0 -110%;
+}
+
+.site-logo {
+  width: fit-content;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+.site-nav {
   display: none;
 }
 
-@media (min-width: 80rem) {
-  .contact-rail {
-    position: fixed;
-    top: 50%;
-    right: 0.5rem;
-    z-index: 30;
-    display: block;
-    translate: 0 -50%;
-  }
-}
-
-.contact-rail-link {
-  position: relative;
-  display: grid;
-  width: 3rem;
-  height: 3rem;
-  place-items: center;
-  border-radius: var(--radius-chip);
-  background-color: color-mix(in srgb, var(--color-surface) 85%, transparent);
-  color: var(--color-muted);
-  box-shadow: var(--shadow-bevel);
-  backdrop-filter: blur(8px);
-  transition:
-    color 200ms ease,
-    background-color 200ms ease,
-    scale 300ms var(--ease-out);
-}
-
-.contact-rail-link:hover,
-.contact-rail-link:focus-visible {
-  background-color: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.contact-rail-link:active {
-  scale: 0.94;
-}
-
-/* The name slides out to the left of the button. */
-.contact-rail-hint {
-  position: absolute;
-  right: calc(100% + 0.625rem);
-  padding: 0.375rem 0.75rem;
-  border-radius: var(--radius-chip);
-  background-color: var(--color-ink);
-  color: var(--color-canvas);
-  white-space: nowrap;
-  opacity: 0;
-  translate: 0.5rem 0;
-  pointer-events: none;
-  transition:
-    opacity 200ms ease,
-    translate 300ms var(--ease-out);
-}
-
-.contact-rail-link:hover .contact-rail-hint,
-.contact-rail-link:focus-visible .contact-rail-hint {
-  opacity: 1;
-  translate: 0 0;
-}
-
-/*
- * Header motion (src/ui/chrome/SiteHeader.astro and site-header.ts). A pill glides under the
- * pointer from one item to the next, the letters of the item roll up, and a line marks the
- * section being read: it draws in from the left and leaves by the right. All of it stays still
- * with reduced motion, where the pill and the line simply appear.
- */
-.nav-list {
-  position: relative;
+.site-tools {
   display: flex;
+  grid-column: 3;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: flex-end;
+  gap: 1.25rem;
 }
 
-.nav-list .nav-link {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  min-height: 2.25rem;
-  align-items: center;
-  padding-inline: 0.75rem;
-  border-radius: var(--radius-chip);
+.site-search {
+  gap: 0.5rem;
 }
 
-.nav-link {
-  transition:
-    color 200ms ease,
-    scale 300ms var(--ease-out);
+.site-search kbd {
+  color: var(--color-subtle);
+  font-size: 0.6875rem;
 }
 
-.nav-link:hover,
-.nav-link:focus-visible,
-.nav-link[aria-current] {
+.site-language {
+  justify-content: center;
+}
+
+.site-menu {
+  min-height: 2.75rem;
   color: var(--color-ink);
 }
 
-.nav-link:active {
-  scale: 0.96;
+@media (min-width: 60rem) {
+  .site-nav {
+    display: block;
+  }
+
+  .site-tools .site-menu {
+    display: none;
+  }
 }
 
-.nav-pill {
-  position: absolute;
-  top: 50%;
-  left: 0;
-  width: var(--pill-w, 0);
-  height: 2.25rem;
-  border-radius: var(--radius-chip);
-  background-color: color-mix(in srgb, var(--color-surface-raised) 85%, transparent);
-  box-shadow: var(--shadow-bevel);
-  opacity: 0;
-  translate: var(--pill-x, 0) -50%;
-  pointer-events: none;
-  transition:
-    opacity 200ms ease,
-    translate 450ms var(--ease-out),
-    width 450ms var(--ease-out);
+/* The links: letters roll up under the pointer; a line marks the section being read. */
+.nav-list {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
 }
 
-.nav-list[data-pill-on] .nav-pill {
-  opacity: 1;
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  align-items: center;
+  color: var(--color-ink);
 }
 
-/* The first time it shows it appears where it is, instead of gliding in from the left edge. */
-.nav-list[data-pill-jump] .nav-pill {
-  transition: opacity 200ms ease;
+.nav-list .nav-link {
+  min-width: 0;
 }
 
 .nav-list .nav-link::after {
   position: absolute;
-  right: 0.75rem;
-  bottom: 0.25rem;
-  left: 0.75rem;
+  right: 0;
+  bottom: 0.625rem;
+  left: 0;
   height: 1px;
-  background-color: var(--color-accent-ink);
+  background-color: currentColor;
   content: '';
   scale: 0 1;
   transform-origin: right;
-  transition: scale 500ms var(--ease-in-out);
+  transition: scale 700ms var(--ease-water);
 }
 
 .nav-list .nav-link[aria-current]::after {
@@ -167,7 +133,7 @@
 .roll-char {
   display: inline-block;
   text-shadow: 0 1.5em currentColor;
-  transition: translate 450ms var(--ease-out) calc(var(--i) * 18ms);
+  transition: translate 650ms var(--ease-water) calc(var(--i) * 18ms);
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
@@ -176,26 +142,131 @@
   }
 }
 
+/* The sheet: the shallows cover the phone's screen from below. */
+.site-sheet {
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0 var(--gutter) 2rem;
+  background-color: var(--color-canvas);
+}
+
+.site-sheet[open] {
+  display: grid;
+  align-content: space-between;
+  animation: tide 800ms var(--ease-in-out) both;
+}
+
+.site-sheet::backdrop {
+  background: none;
+}
+
+.site-sheet [data-sheet-close] {
+  height: 4rem;
+  justify-self: end;
+}
+
+.site-sheet-main a {
+  display: block;
+  font-size: clamp(3rem, 17vw, 6rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.055em;
+}
+
+.site-sheet-more {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.site-sheet-more a {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .nav-pill,
-  .nav-list .nav-link::after,
-  .roll-char {
-    transition: none;
+  .site-sheet[open] {
+    animation: none;
   }
 }
 
-/* Search: the key cap goes down under the pointer, like a key being pressed. */
-[data-palette-open] kbd {
-  box-shadow: 0 2px 0 var(--color-line-strong);
-  transition:
-    translate 150ms ease,
-    box-shadow 150ms ease;
+/* The footer: under water. */
+.site-footer {
+  z-index: 2;
+  display: grid;
+  gap: 5rem;
+  padding: 7rem var(--gutter) 1.75rem;
 }
 
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  [data-palette-open]:hover kbd {
-    box-shadow: 0 0 0 var(--color-line-strong);
-    translate: 0 2px;
+.site-footer--roots {
+  min-height: 62svh;
+  align-content: end;
+}
+
+.site-footer-links {
+  display: grid;
+  width: fit-content;
+}
+
+.site-footer-links a {
+  display: inline-block;
+  padding-block: 0.25rem;
+  font-size: var(--text-quote);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.site-footer-small {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding-right: 6rem;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+/* A plain link whose line is drawn by the pointer. */
+.line-link,
+.site-footer-links a {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 700ms var(--ease-water);
+}
+
+.line-link {
+  background-size: 100% 1px;
+}
+
+.site-footer-links a:hover {
+  background-size: 100% 1px;
+}
+
+.line-link:hover {
+  animation: redraw 900ms var(--ease-water);
+}
+
+@keyframes redraw {
+  from {
+    background-position: 100% 100%;
+    background-size: 100% 1px;
+  }
+
+  45% {
+    background-position: 100% 100%;
+    background-size: 0 1px;
+  }
+
+  46% {
+    background-position: 0 100%;
+    background-size: 0 1px;
+  }
+
+  to {
+    background-position: 0 100%;
+    background-size: 100% 1px;
   }
 }
 
@@ -208,11 +279,10 @@
 
 .nav-menu-toggle {
   display: inline-flex;
-  width: 1.75rem;
+  width: 1.5rem;
   height: 1.75rem;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-chip);
   color: var(--color-subtle);
   transition:
     color 200ms ease,
@@ -232,16 +302,14 @@
    so a fixed length places it the same whether or not the header has its blur. */
 .nav-menu-panel {
   position: fixed;
-  top: 4.5rem;
+  top: 4rem;
   left: 50%;
   display: grid;
   width: min(62rem, calc(100vw - 2rem));
   grid-template-columns: minmax(0, 1fr) 18rem;
   gap: 2.5rem;
   padding: 2rem;
-  border-radius: var(--radius-panel);
   background-color: var(--color-surface);
-  box-shadow: var(--shadow-bevel), var(--shadow-lift);
   opacity: 0;
   translate: -50% -0.75rem;
   transition:
@@ -305,9 +373,7 @@
   position: relative;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: var(--radius-control);
   background-color: var(--color-canvas);
-  box-shadow: var(--shadow-bevel);
 }
 
 .nav-menu-screen img {

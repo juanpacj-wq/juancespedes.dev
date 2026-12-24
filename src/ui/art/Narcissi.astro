@@ -1,0 +1,77 @@
+---
+import aDown from '../../assets/art/narcissi-a-down.webp';
+import aUp from '../../assets/art/narcissi-a-up.webp';
+import bDown from '../../assets/art/narcissi-b-down.webp';
+import bUp from '../../assets/art/narcissi-b-up.webp';
+import cDown from '../../assets/art/narcissi-c-down.webp';
+import cUp from '../../assets/art/narcissi-c-up.webp';
+
+/**
+ * Five narcissi from the Gottorfer Codex (Hans Simon Holtzbecker, about 1650, public domain), cut
+ * where the water passes: flowers and leaves stand on the bank, bulbs and roots hang in the
+ * footer. Both halves share one box, so they always meet at the line.
+ *
+ * The files wait in `data-src` until the plants come near (narcissi.ts), which also makes them
+ * grow. `x` and `width` are fractions of the plate.
+ */
+interface Props {
+  part: 'up' | 'down';
+  /** The text alternative goes with the flowers; the roots are the same plants. */
+  alt?: string;
+}
+
+const { part, alt = '' } = Astro.props;
+const plants = [
+  { up: aUp, down: aDown, x: 0.089, width: 0.2097 },
+  { up: bUp, down: bDown, x: 0.2434, width: 0.5741 },
+  { up: cUp, down: cDown, x: 0.7725, width: 0.2236 },
+];
+---
+
+<div
+  class:list={['narcissi', `narcissi--${part}`]}
+  data-narcissi={part}
+  role={alt ? 'img' : undefined}
+  aria-label={alt || undefined}
+  aria-hidden={alt ? undefined : 'true'}
+>
+  {plants.map((plant, index) => (
+    <img
+      data-src={plant[part].src}
+      width={plant[part].width}
+      height={plant[part].height}
+      alt=""
+      decoding="async"
+      style={`left:${String(plant.x * 100)}%;width:${String(plant.width * 100)}%;--i:${String(index)}`}
+    />
+  ))}
+</div>
+
+<script>
+  /** Loads the plants a screen before they are seen, and lets them grow when their bank shows. */
+  const halves = [...document.querySelectorAll<HTMLElement>('[data-narcissi]')];
+  const load = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      load.disconnect();
+      for (const image of document.querySelectorAll<HTMLImageElement>('[data-narcissi] img')) {
+        image.src = image.dataset.src ?? '';
+      }
+    },
+    { rootMargin: '100% 0px' },
+  );
+  const grow = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        (entry.target as HTMLElement).dataset.grown = '';
+        grow.unobserve(entry.target);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  for (const half of halves) {
+    load.observe(half);
+    grow.observe(half);
+  }
+</script>

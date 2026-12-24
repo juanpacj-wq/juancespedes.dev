@@ -2,13 +2,15 @@
 import type { Achievement } from '../../domain/project/achievement';
 import type { Locale } from '../../domain/shared/locale';
 import type { Dictionary } from '../i18n/dictionary';
-import AchievementCard from '../impact/AchievementCard.astro';
-import Section from '../primitives/Section.astro';
+import { projectPath } from '../i18n/routes';
+import StandingFigure from '../motion/StandingFigure.astro';
+import StillWater from '../motion/StillWater.astro';
+import Waterline from '../motion/Waterline.astro';
 
 /**
- * Results told for the people who hire: one figure per achievement, the sentence behind it and
- * where it happened, each opening its case study (ADR 0025, trimmed by ADR 0029). Where the
- * owner works is said once, in the about section.
+ * Results standing in still water: each figure rises to its own line and leaves its reflection. The
+ * sentence behind it and the case it belongs to rest on the same line, and the whole row opens the
+ * case (ADR 0025, ADR 0029, ADR 0035).
  */
 interface Props {
   t: Dictionary;
@@ -20,11 +22,28 @@ const { t, locale, achievements } = Astro.props;
 ---
 
 {achievements.length > 0 && (
-  <Section id="impact" title={t.impact.title}>
-    <ul class="grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+  <section id="impact" class="results depth" data-depth="shallow" aria-labelledby="impact-title">
+    <Waterline />
+    <StillWater />
+    <h2 id="impact-title" class="giant" data-surface>
+      {t.impact.title}
+    </h2>
+    <ul class="results-rows">
       {achievements.map((achievement) => (
-        <AchievementCard locale={locale} achievement={achievement} />
+        <li class="results-row">
+          <StandingFigure value={achievement.value} />
+          <div class="results-text">
+            <h3>
+              {achievement.project === null ? (
+                achievement.title
+              ) : (
+                <a href={projectPath(locale, achievement.project)}>{achievement.title}</a>
+              )}
+            </h3>
+            <p>{achievement.context}</p>
+          </div>
+        </li>
       ))}
     </ul>
-  </Section>
+  </section>
 )}

@@ -252,6 +252,9 @@ export const initChatDrawer = (root: HTMLElement): void => {
 
   // ---------- Asking ----------
 
+  /** The question being answered: starting over drops it, so its answer never lands in the next one. */
+  let asking: AbortController | null = null;
+
   const ask = async (asked: string) => {
     const question = asked.trim();
     if (pending || !token) return;
@@ -278,11 +281,14 @@ export const initChatDrawer = (root: HTMLElement): void => {
     scrollToEnd();
     pending = true;
     update();
+    asking = new AbortController();
+    const { signal } = asking;
 
     let answer = '';
     let note: string | undefined;
     let reply: ReturnType<typeof appendMessage> | null = null;
     const giveBack = (code: string) => {
+      if (signal.aborted) return;
       // Nothing was answered: take the question back so it can be sent again.
       user.message.remove();
       reply?.message.remove();
@@ -297,6 +303,7 @@ export const initChatDrawer = (root: HTMLElement): void => {
         method: 'POST',
         headers: { 'content-type': 'application/json', accept: 'application/x-ndjson' },
         body: JSON.stringify({ question, history, locale, token }),
+        signal,
       });
       typing.remove();
       if (!response.ok || !response.body) {
@@ -347,7 +354,7 @@ export const initChatDrawer = (root: HTMLElement): void => {
     } catch {
       typing.remove();
       if (answer === '') giveBack('network');
-      else setError('network');
+      else if (!signal.aborted) setError('network');
     } finally {
       log.removeAttribute('aria-busy');
       pending = false;
@@ -383,6 +390,7 @@ export const initChatDrawer = (root: HTMLElement): void => {
   };
 
   const reset = () => {
+    asking?.abort();
     turns = [];
     saveTurns(turns);
     for (const child of [...log.children]) if (child !== intro) child.remove();
@@ -436,6 +444,16 @@ export const initChatDrawer = (root: HTMLElement): void => {
     trigger.addEventListener('pointerleave', () => {
       spin.updatePlaybackRate(1);
     });
+  }
+
+  // On the first screen of the home page the sphere floats over the water, across from the
+  // introduction, with its label; as the visitor goes down it sinks to its corner.
+  if (document.querySelector('[data-hero]')) {
+    const float = (): void => {
+      root.toggleAttribute('data-afloat', scrollY < innerHeight * 0.2);
+    };
+    float();
+    addEventListener('scroll', float, { passive: true });
   }
 
   // The tooltip introduces the sphere once, after it appears, unless the panel is already open.

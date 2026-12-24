@@ -19,17 +19,16 @@ const { t } = Astro.props;
   data-palette-open
   aria-haspopup="dialog"
   aria-keyshortcuts="Control+K Meta+K"
-  class="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-chip text-muted transition-colors duration-150 hover:bg-surface-raised hover:text-ink md:border md:border-line md:px-3"
+  class="nav-link site-search"
 >
-  <Icon name="search" />
-  <span class="sr-only md:not-sr-only md:text-small">{t.palette.open}</span>
-  <kbd class="hidden rounded-chip bg-surface-raised px-1.5 font-mono text-eyebrow lg:inline">
-    Ctrl K
-  </kbd>
+  <Icon name="search" size={16} />
+  <span class="sr-only md:not-sr-only">{t.palette.open}</span>
+  <kbd class="hidden font-mono lg:inline">Ctrl K</kbd>
 </button>
 
 <dialog
   data-palette
+  data-depth="night"
   aria-labelledby="palette-title"
   data-empty={t.palette.empty}
   data-loading={t.palette.loading}
@@ -38,7 +37,7 @@ const { t } = Astro.props;
   data-group-projects={t.palette.groups.projects}
   data-group-notes={t.palette.groups.notes}
   data-group-actions={t.palette.groups.actions}
-  class="m-0 mx-auto mt-24 w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden rounded-panel border border-line-strong bg-surface p-0 text-ink shadow-lift backdrop:bg-canvas/70 backdrop:backdrop-blur-sm"
+  class="m-0 mx-auto mt-24 w-[min(40rem,calc(100vw-2rem))] max-w-none overflow-hidden border border-line-strong bg-surface p-0 text-ink shadow-lift backdrop:bg-canvas/70 backdrop:backdrop-blur-sm"
 >
   <h2 id="palette-title" class="sr-only">
     {t.palette.title}

@@ -1,0 +1,36 @@
+---
+/**
+ * The ripples of the reflections (`.standing-water`): long and flat, and always in the same place.
+ * What moves is the reflection sliding under them, so once it stops the water is still, and the
+ * browser paints it only while a figure rises.
+ */
+---
+
+<svg class="still-water" width="0" height="0" aria-hidden="true" focusable="false">
+  <filter
+    id="still-water"
+    x="-4%"
+    y="0"
+    width="108%"
+    height="100%"
+    color-interpolation-filters="sRGB"
+  >
+    <feTurbulence
+      type="fractalNoise"
+      baseFrequency="0.003 0.034"
+      numOctaves="1"
+      seed="11"
+    ></feTurbulence>
+    <!-- Only sideways: green, the vertical push, stays at its midpoint. -->
+    <feColorMatrix values="1 0 0 0 0  0 0 0 0 0.5  0 0 1 0 0  0 0 0 0 1"></feColorMatrix>
+    <feGaussianBlur stdDeviation="0 3" result="ripples"></feGaussianBlur>
+    <feDisplacementMap
+      in="SourceGraphic"
+      in2="ripples"
+      scale="26"
+      xChannelSelector="R"
+      yChannelSelector="G"
+    ></feDisplacementMap>
+    <feGaussianBlur stdDeviation="1.2 0.8"></feGaussianBlur>
+  </filter>
+</svg>
